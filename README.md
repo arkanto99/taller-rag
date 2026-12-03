@@ -8,7 +8,7 @@ Material del taller de introducción a los sistemas RAG (*Retrieval-Augmented Ge
 |---|---|
 | [`presentacion/`](presentacion/) | Diapositivas de la parte teórica (PDF y `.pptx`) |
 | [`notebooks/`](notebooks/) | Práctica guiada en Google Colab |
-| [`datos/`](datos/) | Corpus de ejemplo (dominio público) |
+| [`datos/`](datos/) | Corpus de ejemplo: guías de estudio y tutoría ficticias, apuntes reales con licencia abierta |
 
 ## Práctica
 
@@ -32,4 +32,8 @@ Código de la demo: <!-- TODO: enlace al fork de rag_demostradores, en el tag de
 
 ## Licencia
 
-<!-- TODO: elegir licencia (p. ej. CC BY 4.0 para el material y MIT/Apache 2.0 para el código) -->
+| Qué | Licencia |
+|---|---|
+| Código: `practica/` y las celdas de código del notebook | [MIT](LICENSE) |
+| Material del taller: diapositivas, textos del notebook, guías de estudio y tutoría ficticias, preguntas de referencia | [CC BY 4.0](LICENSE-CC-BY-4.0.md) |
+| Apuntes de *Inferencia Estadística* de la Universidad de Granada (`datos/apuntes_ugr/`), de Andrés Herrera Poyatos et al. | Código LaTeX con licencia MIT y texto con CC BY 4.0 (ver [`datos/apuntes_ugr/`](datos/apuntes_ugr/)) |
