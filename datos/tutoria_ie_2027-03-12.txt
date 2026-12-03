@@ -1,0 +1,39 @@
+---
+id: tutoria-ie-2027-03-12
+aviso: DOCUMENTO FICTICIO. Transcripción automática inventada para el taller «Pregúntale a tus documentos».
+asignatura: Inferencia estadística
+curso: 2026/27
+tipo: tutoría grabada
+fecha: 12-03-2027
+nota: transcripción automática, sin corregir
+---
+[00:00] TUTORA: Buenas tardes, ¿me oís bien? Vale, pues empezamos, que hoy tenemos bastante. La idea es cerrar lo que nos quedaba del tema tres, lo de la información de Fisher, y empezar con el tema cinco, test de hipótesis. El cuatro, la familia exponencial, lo dejamos para que lo leáis vosotros porque es cortito.
+[00:50] TUTORA: Antes de nada, recordad que el tema cinco se apoya muchísimo en el tres. Si no tenéis claro qué es la función de verosimilitud y cómo se saca el estimador de máxima verosimilitud, repasadlo, porque el test de la razón de verosimilitudes es exactamente eso aplicado a contrastar.
+[02:10] TUTORA: Bueno, información de Fisher. La semana pasada vimos el score, que es la derivada del logaritmo de la verosimilitud respecto al parámetro. La información de Fisher es la varianza del score, o, si se cumplen las condiciones de regularidad, menos la esperanza de la segunda derivada.
+[03:40] ESTUDIANTE 1: ¿Y para qué sirve exactamente? Porque en los apuntes sale todo el rato pero no acabo de ver la idea.
+[03:55] TUTORA: Buena pregunta. La idea es que mide cuánta información trae la muestra sobre el parámetro. Si la información es grande, la verosimilitud está muy picuda y el parámetro se estima con precisión. Y eso se ve en la cota de Cramér Rao: ningún estimador insesgado puede tener varianza menor que uno partido por la información.
+[05:30] TUTORA: Por ejemplo, para una Poisson de parámetro lambda, la información de una observación es uno partido por lambda. Con ene observaciones es ene partido por lambda, así que la cota es lambda partido por ene, que es justo la varianza de la media muestral. Por eso decimos que la media muestral es eficiente en la Poisson.
+[07:15] ESTUDIANTE 2: ¿Eso entra en el examen? Lo de demostrar la cota, digo.
+[07:25] TUTORA: La demostración completa no suele caer, pero calcular la información de Fisher de una distribución y comprobar si un estimador alcanza la cota es un problema típico. Mirad los exámenes de otros años que están en el curso virtual.
+[08:40] TUTORA: Vale, pasamos al tema cinco. Un test de hipótesis es una regla que, mirando la muestra, decide si rechazamos la hipótesis nula o no. La región crítica es el conjunto de muestras que nos llevan a rechazar.
+[10:05] TUTORA: Y aquí vienen los dos errores, que siempre caen en el examen. El error de tipo uno es rechazar la nula cuando es cierta. El de tipo dos es aceptar la nula, o sea, rechazar la alternativa, cuando la cierta es la alternativa. No los confundáis, que cada año hay alguien que los cambia.
+[11:30] TUTORA: La función de potencia os da las dos cosas a la vez: en la hipótesis nula es la probabilidad del error de tipo uno, y en la alternativa es uno menos la probabilidad del error de tipo dos. Lo ideal sería potencia cero en la nula y uno en la alternativa, pero eso no se puede con una muestra finita.
+[13:00] TUTORA: Por eso se fija el nivel de significación alfa, normalmente cero coma cero cinco, y entre todos los test de ese tamaño se busca el más potente. Eso es lo que da el lema de Neiman Pirson para hipótesis simples: el test más potente rechaza cuando el cociente de verosimilitudes es grande.
+[14:30] ESTUDIANTE 1: Perdona, una cosa de organización antes de que se me olvide. ¿La pe ce es obligatoria? Porque en el curso virtual pone pe ce en los cuestionarios también y no sé si cuentan.
+[14:50] TUTORA: …entonces lo de la pe ce, el trabajo, eso sí que es obligatorio, ¿vale? No lo confundáis con los cuestionarios, que esos son voluntarios…
+[15:15] TUTORA: El trabajo cuenta un treinta por ciento de la nota y hay que entregarlo para aprobar. Los cuestionarios de autoevaluación no cuentan nada, son para que practiquéis al final de cada tema.
+[16:00] ESTUDIANTE 2: ¿Y de qué va el trabajo este año? Porque un compañero me dijo que iba de estimadores.
+[16:15] TUTORA: Eso era el año pasado. Este año es estudiar por simulación la potencia de un test, justo lo que estamos viendo hoy. Se puede hacer en erre o con el excel, individual o en pareja. El enunciado ya está colgado en el curso virtual.
+[17:30] ESTUDIANTE 1: ¿Y hasta cuándo hay para entregarlo?
+[17:40] TUTORA: Mirad la fecha en la guía, que es lo que vale. Este año es a mediados de mayo, el quince si no recuerdo mal. No lo dejéis para el último día, que la plataforma se satura.
+[18:45] TUTORA: Y otra cosa que me preguntáis mucho: el trabajo no lo corrijo yo, lo corrige el equipo docente. Yo os puedo ayudar a plantearlo, pero la nota la ponen ellos.
+[19:30] ESTUDIANTE 2: ¿Y si en el examen saco menos de un cinco pero la pe ce la tengo muy bien?
+[19:45] TUTORA: Entonces la pe ce no te salva, porque para sumarla hace falta al menos un cinco en el examen. Eso está en la guía, en el sistema de evaluación.
+[20:30] ESTUDIANTE 1: Y el examen, ¿es tipo test?
+[20:40] TUTORA: Es mixto: diez preguntas tipo test y dos problemas. Las del test restan si las fallas, así que si no lo veis claro, dejadlas en blanco. Podéis llevar calculadora no programable, y las tablas os las dan con el examen.
+[22:00] TUTORA: Bueno, volvemos a lo nuestro. El pe valor. El pe valor es la probabilidad, suponiendo que la nula es cierta, de obtener un resultado tan extremo como el nuestro o más. Si el pe valor es menor que alfa, rechazamos la nula.
+[23:30] TUTORA: Ojo con una cosa que se dice mucho y está mal: el pe valor no es la probabilidad de que la hipótesis nula sea cierta. En el enfoque clásico el parámetro no es aleatorio, así que eso no tiene sentido. Lo veremos bien en el tema seis, con el enfoque bayesiano, donde sí se habla de la probabilidad de una hipótesis.
+[25:10] ESTUDIANTE 2: ¿Y el test uve eme pe que sale en los apuntes?
+[25:20] TUTORA: Uniformemente más potente. Es un test que, para un tamaño alfa dado, es el más potente en todos los valores de la alternativa a la vez. No siempre existe. Para hipótesis simples siempre existe y es el de Neiman Pirson; para compuestas, depende.
+[27:00] TUTORA: Para la próxima sesión, haced los dos primeros problemas de la colección del tema cinco. Uno es construir el test más potente para la media de una normal con varianza conocida, y el otro calcular su función de potencia.
+[28:15] TUTORA: Las dudas que os surjan, por el foro del tema cinco, y las de organización, por el foro general. Hasta dentro de quince días. Un saludo.

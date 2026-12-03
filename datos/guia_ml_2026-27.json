@@ -1,0 +1,204 @@
+{
+  "id": "guia-ml-2026-27",
+  "tipo": "guía de estudio",
+  "asignatura": "Modelos lineales",
+  "titulacion": "Grado en Matemáticas",
+  "curso": "2026/27",
+  "aviso": "DOCUMENTO FICTICIO. Guía inventada para el taller «Pregúntale a tus documentos», siguiendo la plantilla de las guías de estudio de la UNED.",
+  "bloques": [
+    {
+      "id": "presentacion",
+      "apartado": "1. Presentación y contextualización",
+      "titulo": "PRESENTACIÓN Y CONTEXTUALIZACIÓN",
+      "campos": [
+        {
+          "etiqueta": "Presentación",
+          "valor": "Modelos lineales es una asignatura optativa de cuarto curso del Grado en Matemáticas, de 6 créditos ECTS, que se imparte en el primer semestre. Estudia los modelos de regresión lineal simple y múltiple y el análisis de la varianza, desde su formulación matricial hasta su aplicación con datos reales.\n\nSe pone el acento en la diagnosis del modelo y en la interpretación de los resultados, que son las competencias más demandadas en la práctica profesional."
+        },
+        {
+          "etiqueta": "Contextualización",
+          "valor": "Se apoya en Inferencia estadística, de la que utiliza la estimación por máxima verosimilitud y los tests de hipótesis, y en Álgebra lineal."
+        }
+      ]
+    },
+    {
+      "id": "requisitos",
+      "apartado": "2. Requisitos y recomendaciones",
+      "titulo": "REQUISITOS Y/O RECOMENDACIONES PARA CURSAR LA ASIGNATURA",
+      "campos": [
+        {
+          "etiqueta": "Requisitos",
+          "valor": "No hay requisitos formales para matricularse en la asignatura."
+        },
+        {
+          "etiqueta": "Recomendaciones",
+          "valor": "Haber superado Inferencia estadística y Álgebra lineal, y tener nociones básicas de R."
+        }
+      ]
+    },
+    {
+      "id": "equipo",
+      "apartado": "3. Equipo docente",
+      "titulo": "EQUIPO DOCENTE",
+      "campos": [
+        {
+          "etiqueta": "Coordinación de la asignatura",
+          "valor": "Dra. Elena Campos Ruiz (nombre ficticio)"
+        }
+      ]
+    },
+    {
+      "id": "atencion",
+      "apartado": "4. Horario de atención al estudiante",
+      "titulo": "HORARIO DE ATENCIÓN AL ESTUDIANTE",
+      "campos": [
+        {
+          "etiqueta": "Foros",
+          "valor": "Las dudas se plantean en los foros del curso virtual, que se atienden de lunes a viernes."
+        },
+        {
+          "etiqueta": "Guardias del equipo docente",
+          "valor": "Lunes de 16:00 a 20:00, por teléfono o videoconferencia."
+        }
+      ]
+    },
+    {
+      "id": "contenidos",
+      "apartado": "8. Contenidos",
+      "titulo": "CONTENIDOS",
+      "campos": [
+        {
+          "etiqueta": "Tema 1. Regresión lineal simple",
+          "valor": "Estimación por mínimos cuadrados, inferencia sobre los coeficientes y predicción."
+        },
+        {
+          "etiqueta": "Tema 2. Regresión lineal múltiple",
+          "valor": "Formulación matricial, estimación, contrastes sobre los coeficientes y multicolinealidad."
+        },
+        {
+          "etiqueta": "Tema 3. Diagnosis del modelo",
+          "valor": "Análisis de residuos, observaciones influyentes y transformaciones."
+        },
+        {
+          "etiqueta": "Tema 4. Selección de variables",
+          "valor": "Criterios de información y métodos paso a paso."
+        },
+        {
+          "etiqueta": "Tema 5. Análisis de la varianza",
+          "valor": "Modelos con uno y dos factores y comparaciones múltiples."
+        }
+      ]
+    },
+    {
+      "id": "presencial",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "TIPO DE PRUEBA PRESENCIAL",
+      "campos": [
+        {
+          "etiqueta": "Tipo de examen",
+          "valor": "Examen de desarrollo"
+        },
+        {
+          "etiqueta": "Preguntas desarrollo",
+          "valor": "4"
+        },
+        {
+          "etiqueta": "Duración del examen",
+          "valor": "120 (minutos)"
+        },
+        {
+          "etiqueta": "Material permitido en el examen",
+          "valor": "Calculadora y un formulario oficial que se entrega con el examen"
+        },
+        {
+          "etiqueta": "Criterios de evaluación",
+          "valor": "Cada problema vale 2,5 puntos. Se valora especialmente la interpretación de los resultados."
+        },
+        {
+          "etiqueta": "% del examen sobre la nota final",
+          "valor": "100"
+        },
+        {
+          "etiqueta": "Nota del examen para aprobar sin PEC",
+          "valor": "5"
+        },
+        {
+          "etiqueta": "Nota máxima que aporta el examen a la calificación final sin PEC",
+          "valor": "10"
+        },
+        {
+          "etiqueta": "Nota mínima en el examen para sumar la PEC",
+          "valor": "5"
+        },
+        {
+          "etiqueta": "Comentarios y observaciones",
+          "valor": ""
+        }
+      ]
+    },
+    {
+      "id": "pec",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "PRUEBAS DE EVALUACIÓN CONTINUA (PEC)",
+      "campos": [
+        {
+          "etiqueta": "¿Hay PEC?",
+          "valor": "Sí, PEC no presencial"
+        },
+        {
+          "etiqueta": "Descripción",
+          "valor": "Análisis de un conjunto de datos reales con un modelo de regresión lineal múltiple en R. Es voluntaria."
+        },
+        {
+          "etiqueta": "Criterios de evaluación",
+          "valor": "Se valoran la elección del modelo, la diagnosis y la interpretación."
+        },
+        {
+          "etiqueta": "Ponderación de la PEC en la nota final",
+          "valor": "Hasta 1 punto que se suma a la nota del examen"
+        },
+        {
+          "etiqueta": "Fecha aproximada de entrega",
+          "valor": "30 de noviembre"
+        },
+        {
+          "etiqueta": "Comentarios y observaciones",
+          "valor": "Quien no entregue la PEC puede obtener igualmente la máxima calificación con el examen."
+        }
+      ]
+    },
+    {
+      "id": "otras",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "OTRAS ACTIVIDADES EVALUABLES",
+      "campos": [
+        {
+          "etiqueta": "¿Hay otra/s actividad/es evaluable/s?",
+          "valor": "No"
+        }
+      ]
+    },
+    {
+      "id": "nota",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "¿CÓMO SE OBTIENE LA NOTA FINAL?",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "Si no se entrega la PEC, la nota final es la del examen. Si se entrega, su nota (de 0 a 1 punto) se suma a la del examen, siempre que en el examen se obtenga al menos un 5. La nota final no puede superar el 10."
+        }
+      ]
+    },
+    {
+      "id": "bibliografia",
+      "apartado": "11. Bibliografía básica",
+      "titulo": "BIBLIOGRAFÍA BÁSICA",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "Apuntes del equipo docente, disponibles en el curso virtual."
+        }
+      ]
+    }
+  ]
+}

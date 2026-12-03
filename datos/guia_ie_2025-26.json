@@ -1,0 +1,325 @@
+{
+  "id": "guia-ie-2025-26",
+  "tipo": "guía de estudio",
+  "asignatura": "Inferencia estadística",
+  "titulacion": "Grado en Matemáticas",
+  "curso": "2025/26",
+  "aviso": "DOCUMENTO FICTICIO. Guía inventada para el taller «Pregúntale a tus documentos», siguiendo la plantilla de las guías de estudio de la UNED.",
+  "bloques": [
+    {
+      "id": "presentacion",
+      "apartado": "1. Presentación y contextualización",
+      "titulo": "PRESENTACIÓN Y CONTEXTUALIZACIÓN",
+      "campos": [
+        {
+          "etiqueta": "Presentación",
+          "valor": "Inferencia estadística es una asignatura obligatoria de tercer curso del Grado en Matemáticas, de 6 créditos ECTS, que se imparte en el segundo semestre. Su objeto de estudio es cómo obtener conclusiones sobre una población a partir de la información que proporciona una muestra, y cómo cuantificar la incertidumbre de esas conclusiones.\n\nLa asignatura aborda los tres problemas clásicos de la inferencia paramétrica: la estimación puntual de parámetros, los tests de hipótesis y el enfoque bayesiano. En todos ellos se combina el desarrollo teórico, con definiciones, teoremas y demostraciones, con ejemplos de aplicación y con la simulación por ordenador."
+        },
+        {
+          "etiqueta": "Contextualización",
+          "valor": "La asignatura se apoya directamente en Probabilidad (segundo curso), de la que toma el lenguaje de las variables aleatorias, las distribuciones y los teoremas límite. A su vez, proporciona la base de las asignaturas de cuarto curso Modelos lineales y Análisis multivariante, y de buena parte de los Trabajos Fin de Grado de la mención en Estadística.\n\nFuera del grado, los métodos que se estudian son los que sustentan el análisis de datos en ciencias experimentales, medicina, economía o ciencias sociales: decidir si un tratamiento tiene efecto, estimar una proporción a partir de una encuesta o actualizar una creencia a la vista de nuevos datos."
+        }
+      ]
+    },
+    {
+      "id": "requisitos",
+      "apartado": "2. Requisitos y recomendaciones",
+      "titulo": "REQUISITOS Y/O RECOMENDACIONES PARA CURSAR LA ASIGNATURA",
+      "campos": [
+        {
+          "etiqueta": "Requisitos",
+          "valor": "No hay requisitos formales para matricularse en la asignatura."
+        },
+        {
+          "etiqueta": "Recomendaciones",
+          "valor": "Es muy recomendable haber superado Probabilidad y las asignaturas de Cálculo de primer y segundo curso. En particular, conviene manejar con soltura el cálculo de integrales múltiples, las funciones generatrices de momentos, los distintos modos de convergencia de variables aleatorias y el teorema central del límite.\n\nPara la prueba de evaluación continua se usará R o una hoja de cálculo. No hace falta experiencia previa en programación: en el curso virtual hay una guía de iniciación y ejemplos comentados."
+        }
+      ]
+    },
+    {
+      "id": "equipo",
+      "apartado": "3. Equipo docente",
+      "titulo": "EQUIPO DOCENTE",
+      "campos": [
+        {
+          "etiqueta": "Coordinación de la asignatura",
+          "valor": "Dra. Lucía Herrero Vidal (nombre ficticio)"
+        },
+        {
+          "etiqueta": "Equipo docente",
+          "valor": "Dr. Tomás Ferrer Gil (nombre ficticio)"
+        },
+        {
+          "etiqueta": "Reparto",
+          "valor": "La coordinadora atiende los temas 1 a 3 y la organización de la asignatura; el resto del equipo docente atiende los temas 4 a 6 y la prueba de evaluación continua."
+        }
+      ]
+    },
+    {
+      "id": "atencion",
+      "apartado": "4. Horario de atención al estudiante",
+      "titulo": "HORARIO DE ATENCIÓN AL ESTUDIANTE",
+      "campos": [
+        {
+          "etiqueta": "Foros",
+          "valor": "La vía principal de comunicación son los foros del curso virtual. Hay un foro por cada tema para las dudas de contenido y un foro general para las cuestiones de organización (fechas, evaluación, funcionamiento del curso). El equipo docente responde en un plazo máximo de 48 horas lectivas.\n\nAntes de abrir un hilo nuevo, conviene comprobar si la duda ya se ha planteado: muchas preguntas frecuentes están resueltas en el hilo fijado al principio de cada foro."
+        },
+        {
+          "etiqueta": "Guardias del equipo docente",
+          "valor": "Martes de 10:00 a 14:00, por teléfono o videoconferencia, previa cita solicitada a través del curso virtual."
+        },
+        {
+          "etiqueta": "Asuntos personales",
+          "valor": "Las cuestiones que afecten a un estudiante concreto (por ejemplo, una revisión de calificación) se tratan por correo electrónico desde el curso virtual, no en los foros."
+        }
+      ]
+    },
+    {
+      "id": "tutorizacion",
+      "apartado": "5. Tutorización en centros asociados",
+      "titulo": "TUTORIZACIÓN EN CENTROS ASOCIADOS",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "La asignatura cuenta con una tutoría intercampus quincenal por videoconferencia, los miércoles de 17:00 a 18:00, a cargo de una tutora del centro asociado. Las sesiones se dedican a resolver problemas y a aclarar dudas del temario; se graban y quedan disponibles en el curso virtual.\n\nLa tutora no corrige la prueba de evaluación continua, pero puede orientar sobre su planteamiento. La calificación de la PEC corresponde al equipo docente."
+        }
+      ]
+    },
+    {
+      "id": "competencias",
+      "apartado": "6. Competencias que adquiere el estudiante",
+      "titulo": "COMPETENCIAS QUE ADQUIERE EL ESTUDIANTE",
+      "campos": [
+        {
+          "etiqueta": "Competencias generales",
+          "valor": "- CG1. Capacidad de análisis y síntesis de problemas complejos.\n- CG2. Razonamiento crítico y capacidad para evaluar la validez de un argumento.\n- CG3. Comunicación de resultados técnicos de forma rigurosa y comprensible."
+        },
+        {
+          "etiqueta": "Competencias específicas",
+          "valor": "- CE1. Comprender y utilizar el lenguaje matemático de la inferencia estadística.\n- CE2. Construir estimadores y estudiar sus propiedades.\n- CE3. Plantear y resolver tests de hipótesis paramétricos e interpretar sus resultados.\n- CE4. Aplicar el enfoque bayesiano a problemas de estimación sencillos.\n- CE5. Usar herramientas informáticas para simular y analizar datos."
+        }
+      ]
+    },
+    {
+      "id": "resultados",
+      "apartado": "7. Resultados de aprendizaje",
+      "titulo": "RESULTADOS DE APRENDIZAJE",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "Al terminar la asignatura, el estudiante será capaz de:\n- identificar el modelo estadístico adecuado para un problema y sus parámetros;\n- obtener estimadores por el método de los momentos y por máxima verosimilitud;\n- estudiar la suficiencia, el sesgo, la eficiencia y la consistencia de un estimador;\n- calcular la información de Fisher y la cota de Cramér-Rao;\n- construir tests de hipótesis mediante el lema de Neyman-Pearson y la razón de verosimilitudes;\n- calcular e interpretar correctamente un p-valor;\n- obtener distribuciones a posteriori con familias conjugadas;\n- diseñar un pequeño estudio de simulación y comunicar sus resultados."
+        }
+      ]
+    },
+    {
+      "id": "contenidos",
+      "apartado": "8. Contenidos",
+      "titulo": "CONTENIDOS",
+      "campos": [
+        {
+          "etiqueta": "Tema 1. Introducción a la inferencia",
+          "valor": "Variables y vectores aleatorios, distribución conjunta, muestra aleatoria simple y familias de distribuciones paramétricas. Es un tema de repaso y de fijación de la notación; se apoya en la asignatura Probabilidad."
+        },
+        {
+          "etiqueta": "Tema 2. Familias de distribuciones",
+          "valor": "Principales distribuciones discretas (uniforme, Poisson, binomial, multinomial) y continuas (uniforme, normal, gamma, beta, Cauchy, Laplace, t de Student). Requiere el tema 1."
+        },
+        {
+          "etiqueta": "Tema 3. Estimación de parámetros",
+          "valor": "Método de los momentos y de máxima verosimilitud. Estadísticos suficientes, función score e información de Fisher, estimadores insesgados y cota de Cramér-Rao, consistencia y propiedades asintóticas del estimador de máxima verosimilitud. Requiere los temas 1 y 2."
+        },
+        {
+          "etiqueta": "Tema 4. La familia exponencial",
+          "valor": "Definición, ejemplos y propiedades de la familia exponencial, y su relación con la suficiencia. Requiere el tema 3."
+        },
+        {
+          "etiqueta": "Tema 5. Tests de hipótesis",
+          "valor": "Errores de tipo 1 y de tipo 2, función de potencia, tamaño y nivel de significación. Lema de Neyman-Pearson y tests uniformemente más potentes. Descripción de un test mediante p-valores. Tests de la razón de verosimilitudes. Requiere los temas 2 y 3."
+        },
+        {
+          "etiqueta": "Tema 6. Estadística bayesiana",
+          "valor": "Distribuciones a priori y a posteriori, comparación con el enfoque clásico, familias conjugadas, distribución de Jeffreys, convergencia de las distribuciones a posteriori y tests de hipótesis bayesianos. Requiere los temas 2, 3 y 5."
+        }
+      ]
+    },
+    {
+      "id": "metodologia",
+      "apartado": "9. Metodología",
+      "titulo": "METODOLOGÍA",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "La asignatura sigue la metodología de la enseñanza a distancia. El material básico son los apuntes recomendados en la bibliografía, que cubren todo el temario, complementados con vídeos breves de cada tema y con colecciones de problemas resueltos en el curso virtual.\n\nSe recomienda una dedicación de unas 10 horas semanales, siguiendo el cronograma publicado en el curso virtual: dos semanas para los temas 1 y 2, cuatro para el tema 3, una para el tema 4, cuatro para el tema 5 y tres para el tema 6. Al final de cada tema hay un cuestionario de autoevaluación que permite comprobar si se han entendido los conceptos principales.\n\nLa prueba de evaluación continua se desarrolla entre marzo y mayo, en paralelo al estudio de los temas 3 a 5, y obliga a poner en práctica, mediante simulación, los conceptos de estimación y de potencia de un test."
+        }
+      ]
+    },
+    {
+      "id": "presencial",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "TIPO DE PRUEBA PRESENCIAL",
+      "campos": [
+        {
+          "etiqueta": "Tipo de examen",
+          "valor": "Examen mixto: preguntas tipo test y problemas de desarrollo"
+        },
+        {
+          "etiqueta": "Preguntas test",
+          "valor": "12"
+        },
+        {
+          "etiqueta": "Preguntas desarrollo",
+          "valor": "3"
+        },
+        {
+          "etiqueta": "Duración del examen",
+          "valor": "120 (minutos)"
+        },
+        {
+          "etiqueta": "Material permitido en el examen",
+          "valor": "Calculadora no programable y las tablas estadísticas que se entregan junto con el examen"
+        },
+        {
+          "etiqueta": "Criterios de evaluación",
+          "valor": "Las preguntas tipo test valen 0,5 puntos cada una; las respuestas incorrectas no restan y las preguntas en blanco no puntúan. Cada problema vale 1,33 puntos.\n\nEn los problemas se valora el planteamiento, la corrección de los cálculos y la justificación de cada paso. Un resultado numérico sin justificar no puntúa."
+        },
+        {
+          "etiqueta": "% del examen sobre la nota final",
+          "valor": "80"
+        },
+        {
+          "etiqueta": "Nota del examen para aprobar sin PEC",
+          "valor": ""
+        },
+        {
+          "etiqueta": "Nota máxima que aporta el examen a la calificación final sin PEC",
+          "valor": ""
+        },
+        {
+          "etiqueta": "Nota mínima en el examen para sumar la PEC",
+          "valor": "5"
+        },
+        {
+          "etiqueta": "Comentarios y observaciones",
+          "valor": "Los problemas suelen consistir en obtener un estimador de máxima verosimilitud y estudiar alguna de sus propiedades, o en construir un test de hipótesis y calcular su potencia. En el curso virtual hay exámenes de convocatorias anteriores con sus soluciones."
+        }
+      ]
+    },
+    {
+      "id": "pec",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "PRUEBAS DE EVALUACIÓN CONTINUA (PEC)",
+      "campos": [
+        {
+          "etiqueta": "¿Hay PEC?",
+          "valor": "Sí, PEC no presencial"
+        },
+        {
+          "etiqueta": "Descripción",
+          "valor": "Trabajo práctico obligatorio, individual o en pareja: estudio por simulación del sesgo y la varianza de dos estimadores, con R o con una hoja de cálculo. Se entrega un informe de diez páginas como máximo, junto con el código o la hoja utilizados."
+        },
+        {
+          "etiqueta": "Criterios de evaluación",
+          "valor": "Se valoran el planteamiento del estudio de simulación, la corrección del código, la interpretación de los resultados y la claridad del informe."
+        },
+        {
+          "etiqueta": "Ponderación de la PEC en la nota final",
+          "valor": "20 %"
+        },
+        {
+          "etiqueta": "Fecha aproximada de entrega",
+          "valor": "20 de mayo"
+        },
+        {
+          "etiqueta": "Comentarios y observaciones",
+          "valor": "El enunciado se publica en el curso virtual a principios de marzo. La nota de la PEC se conserva para la convocatoria extraordinaria de septiembre del mismo curso, pero no para cursos posteriores."
+        }
+      ]
+    },
+    {
+      "id": "otras",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "OTRAS ACTIVIDADES EVALUABLES",
+      "campos": [
+        {
+          "etiqueta": "¿Hay otra/s actividad/es evaluable/s?",
+          "valor": "Sí, no presencial"
+        },
+        {
+          "etiqueta": "Descripción",
+          "valor": "Cuestionarios de autoevaluación por tema (en el curso virtual se llaman «PEC de autoevaluación»). Son voluntarios y sirven para practicar."
+        },
+        {
+          "etiqueta": "Criterios de evaluación",
+          "valor": "No se califican. Al terminar cada cuestionario, el curso virtual muestra la puntuación obtenida y las respuestas correctas."
+        },
+        {
+          "etiqueta": "Ponderación en la nota final",
+          "valor": "0 %"
+        },
+        {
+          "etiqueta": "Fecha aproximada de entrega",
+          "valor": "Disponibles durante todo el semestre"
+        },
+        {
+          "etiqueta": "Comentarios y observaciones",
+          "valor": ""
+        }
+      ]
+    },
+    {
+      "id": "nota",
+      "apartado": "10. Sistema de evaluación",
+      "titulo": "¿CÓMO SE OBTIENE LA NOTA FINAL?",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "Para aprobar es imprescindible entregar la PEC. La nota final se calcula como 0,8 × nota del examen + 0,2 × nota de la PEC, siempre que en el examen se alcance la nota mínima de 5. Si no se alcanza, la nota final es la del examen.\n\nLa asignatura se aprueba con una nota final igual o superior a 5."
+        }
+      ]
+    },
+    {
+      "id": "bibliografia",
+      "apartado": "11. Bibliografía básica",
+      "titulo": "BIBLIOGRAFÍA BÁSICA",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "Herrera Poyatos, A., Rodríguez Barroso, N., Poyatos Amador, J., Ruiz Martín, M. M. y Suárez Díaz, J. L. Apuntes de Inferencia Estadística. Universidad de Granada. Disponibles con licencia CC BY 4.0 en el repositorio libreim/inferencia-estadistica de GitHub.\n\nEstos apuntes cubren todo el temario y son el texto de referencia de la asignatura. El orden de los temas de esta guía sigue el de sus capítulos."
+        }
+      ]
+    },
+    {
+      "id": "complementaria",
+      "apartado": "12. Bibliografía complementaria",
+      "titulo": "BIBLIOGRAFÍA COMPLEMENTARIA",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "- Casella, G. y Berger, R. L. (2002). Statistical Inference (2.ª ed.). Duxbury.\n- DeGroot, M. H. y Schervish, M. J. (2012). Probability and Statistics (4.ª ed.). Pearson.\n- Rohatgi, V. K. y Saleh, A. K. Md. E. (2015). An Introduction to Probability and Statistics (3.ª ed.). Wiley."
+        }
+      ]
+    },
+    {
+      "id": "recursos",
+      "apartado": "13. Recursos de apoyo y webgrafía",
+      "titulo": "RECURSOS DE APOYO Y WEBGRAFÍA",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "En el curso virtual el estudiante encontrará: vídeos breves de cada tema, colecciones de problemas resueltos, los cuestionarios de autoevaluación, el enunciado y la plantilla de la PEC, exámenes de convocatorias anteriores con sus soluciones y las grabaciones de las tutorías.\n\nPara la PEC se recomienda R con el entorno RStudio, ambos de libre distribución. También puede usarse cualquier hoja de cálculo."
+        }
+      ]
+    },
+    {
+      "id": "igualdad",
+      "apartado": "14. Igualdad de género",
+      "titulo": "IGUALDAD DE GÉNERO",
+      "campos": [
+        {
+          "etiqueta": "",
+          "valor": "En esta guía se usa el masculino genérico para referirse a personas de cualquier sexo, con el único fin de facilitar la lectura."
+        }
+      ]
+    }
+  ]
+}
