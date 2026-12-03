@@ -16,3 +16,6 @@ desktop.ini
 
 # Datos para probar el notebook en Colab antes de publicar el repo
 notebooks/datos.zip
+
+# PDF que descarga o sube el segundo notebook al ejecutarse
+practica/documento.pdf

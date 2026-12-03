@@ -1,0 +1,354 @@
+# -*- coding: utf-8 -*-
+# ---
+# Segundo notebook del taller: un RAG sobre un PDF real, «al grano», con LangChain.
+#
+# Mismo formato que taller_rag.py (jupytext «percent»). Se ejecuta entero con:
+#   python preguntale_a_tu_pdf.py      (desde la carpeta practica/, con Ollama en marcha)
+#
+# Estado: PROTOTIPO para decidir si entra en la última media hora del taller.
+# Solo usa paquetes de LangChain mantenidos (langchain-community está cerrado desde mayo de 2026):
+# el PDF se lee con pypdf y la búsqueda es solo por significado.
+# ---
+
+# %% [markdown]
+# # Pregúntale a tu PDF
+#
+# En el primer notebook construimos un RAG pieza a pieza. Aquí hacemos lo mismo **con un PDF real** y
+# **en pocas celdas**, usando **LangChain**, una librería que ya trae hechas casi todas las piezas.
+#
+# Por defecto usamos la **guía de estudio real** de *Inferencia Estadística* del Grado en Matemáticas de la
+# UNED (curso 2026/27). Ojo: no es la guía del primer notebook. Aquella era ficticia y estaba simplificada
+# para el ejercicio; esta es la oficial, y algunos datos son distintos. También puedes subir tu propio PDF.
+#
+# **Cada pieza de LangChain es algo que ya conoces:**
+#
+# | En el primer notebook | Aquí, con LangChain |
+# |---|---|
+# | Leer los materiales (sección 2) | `pypdf` lee el PDF; cada página es un `Document` |
+# | Trocear (sección 3) | `RecursiveCharacterTextSplitter` |
+# | Embeddings con bge-m3 (sección 4) | `HuggingFaceEmbeddings`, con el mismo modelo |
+# | El índice en ChromaDB (secciones 5 y 6) | `Chroma` |
+# | Buscar los *k* más parecidos (sección 5) | `buscador.invoke(pregunta)` |
+# | Búsqueda híbrida (sección 7) | No la usamos aquí: buscamos solo por significado |
+# | El mensaje con los fragmentos y el modelo (sección 9) | Lo mismo que en el primer notebook |
+
+# %% [markdown]
+# ## 0. Preparación
+#
+# Instala las librerías y prepara el modelo de lenguaje, igual que en el primer notebook. Tarda unos minutos.
+
+# %%
+#@title Preparación (no hace falta leer el código)
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+
+import torch
+
+EN_COLAB = "google.colab" in sys.modules
+HAY_GPU = torch.cuda.is_available()
+
+# Como en el primer notebook: Qwen3 con Ollama si hay GPU (o en nuestro ordenador); si no, Gemini en Colab.
+USAR_OLLAMA = HAY_GPU or not EN_COLAB
+if USAR_OLLAMA:
+    MODELO = "qwen3:4b-instruct-2507-q4_K_M"
+else:
+    MODELO = "google/gemini-3.5-flash-lite"
+
+
+def ejecutar(orden):
+    """Ejecuta una orden del sistema. Si falla, enseña el error y se para."""
+    resultado = subprocess.run(orden, shell=True, capture_output=True, text=True)
+    if resultado.returncode != 0:
+        print(resultado.stdout[-2000:])
+        print(resultado.stderr[-2000:])
+        raise RuntimeError("Ha fallado la orden: " + orden)
+
+
+def ollama_responde():
+    """True si el servidor de Ollama está en marcha en este ordenador."""
+    try:
+        urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=2)
+        return True
+    except OSError:
+        return False
+
+
+if EN_COLAB:
+    print("1/3 Instalando librerías…")
+    ejecutar("pip install -q langchain-core==1.8.5 langchain-text-splitters==1.2.0 langchain-huggingface==1.3.0 "
+             "langchain-chroma==1.2.0 chromadb==1.5.9 pypdf==7.2.0 ollama==0.6.4 gradio==6.33.0 sentence-transformers")
+    if USAR_OLLAMA:
+        print("2/3 Instalando y arrancando Ollama…")
+        if shutil.which("ollama") is None:
+            ejecutar("apt-get update -qq && apt-get install -y -qq zstd")
+            ejecutar("curl -fsSL https://ollama.com/download/ollama-linux-amd64.tar.zst | zstd -d | tar -x -C /usr")
+        if not ollama_responde():
+            subprocess.Popen(["ollama", "serve"], stdout=open("/content/ollama.log", "w"), stderr=subprocess.STDOUT)
+            for _ in range(60):  # espera hasta 30 s a que el servidor responda
+                if ollama_responde():
+                    break
+                time.sleep(0.5)
+        print("3/3 Descargando el modelo de lenguaje (unos 2,5 GB)…")
+        ejecutar("ollama pull " + MODELO)
+    else:
+        print("2/3 y 3/3: este Colab no tiene GPU. El modelo de lenguaje será", MODELO, "en los servidores de Google.")
+elif not ollama_responde():
+    print("AVISO: Ollama no está en marcha. Ábrelo y comprueba que tienes el modelo:  ollama pull " + MODELO)
+
+if USAR_OLLAMA:
+    import ollama
+else:
+    from google.colab import ai
+
+
+def preguntar_al_modelo(mensajes):
+    """Envía los mensajes al modelo y devuelve el texto de su respuesta (como en el primer notebook)."""
+    if USAR_OLLAMA:
+        opciones = {"temperature": 0, "num_ctx": 8192, "num_predict": 400}
+        respuesta = ollama.chat(model=MODELO, messages=mensajes, options=opciones)
+        return respuesta.message.content
+    texto = "\n\n".join(mensaje["content"] for mensaje in mensajes)
+    return ai.generate_text(texto, model_name=MODELO)
+
+
+print("GPU:", torch.cuda.get_device_name(0) if HAY_GPU else "no")
+print("Modelo de lenguaje:", MODELO)
+
+# %% [markdown]
+# ## 1. El documento
+#
+# Deja la dirección de la guía o, si prefieres usar un PDF tuyo, marca la casilla y súbelo cuando te lo pida.
+#
+# **Antes de subir un PDF propio:** si este Colab no tiene GPU, el modelo de lenguaje es Gemini y los
+# fragmentos de tu documento **viajan a los servidores de Google**. No subas nada confidencial.
+
+# %%
+URL_DEL_PDF = "https://www.dykinson.com/wp-content/uploads/2026/07/61023104_2027.pdf"  #@param {type:"string"}
+SUBIR_MI_PDF = False  #@param {type:"boolean"}
+MAXIMO_DE_PAGINAS = 40  #@param {type:"slider", min:5, max:200, step:5}
+
+if SUBIR_MI_PDF:
+    from google.colab import files
+    subido = files.upload()  # abre una ventana para elegir el fichero
+    FICHERO_PDF = list(subido)[0]
+else:
+    FICHERO_PDF = "documento.pdf"
+    # Algunos servidores rechazan las descargas que no dicen ser un navegador
+    peticion = urllib.request.Request(URL_DEL_PDF, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(peticion) as respuesta, open(FICHERO_PDF, "wb") as fichero:
+        fichero.write(respuesta.read())
+
+print("Documento:", FICHERO_PDF, "·", round(os.path.getsize(FICHERO_PDF) / 1024), "KB")
+
+# %% [markdown]
+# ## 2. Leer el PDF
+#
+# Sacamos el texto de cada página. En LangChain, cada trozo de texto con su ficha es un `Document`: el texto
+# va en `page_content` y la ficha en `metadata`. Aquí la ficha dice de qué fichero y de qué página sale,
+# para poder citarlo después.
+#
+# Mira la página de la evaluación: es una tabla de campos, como la guía del primer notebook. ¿Qué responde
+# el texto a «¿Hay PEC?»?
+
+# %%
+from langchain_core.documents import Document
+from pypdf import PdfReader
+
+lector = PdfReader(FICHERO_PDF)
+paginas = []
+for numero, pagina in enumerate(lector.pages[:MAXIMO_DE_PAGINAS], start=1):
+    texto = pagina.extract_text() or ""  # una página escaneada (una imagen) no tiene texto
+    paginas.append(Document(page_content=texto, metadata={"fichero": FICHERO_PDF, "pagina": numero}))
+
+print(len(lector.pages), "páginas en el PDF;", len(paginas), "leídas")
+print(sum(len(p.page_content.split()) for p in paginas), "palabras en total")
+
+# %%
+PAGINA_A_VER = 11  #@param {type:"integer"}
+print(paginas[PAGINA_A_VER - 1].page_content)
+
+# %% [markdown]
+# Fíjate también en el final de cada página: la misma cabecera y el mismo pie se repiten en todas. Al
+# trocear, se colarían en muchos fragmentos. Los quitamos: las líneas que aparecen en más de la mitad de las
+# páginas.
+
+# %%
+QUITAR_LINEAS_REPETIDAS = True  #@param {type:"boolean"}
+
+
+def lineas_repetidas(paginas):
+    """Las líneas que aparecen en más de la mitad de las páginas (cabeceras y pies)."""
+    cuantas_paginas = {}
+    for pagina in paginas:
+        for linea in set(pagina.page_content.splitlines()):
+            cuantas_paginas[linea] = cuantas_paginas.get(linea, 0) + 1
+    return [linea for linea, veces in cuantas_paginas.items() if veces > len(paginas) / 2 and linea.strip()]
+
+
+if QUITAR_LINEAS_REPETIDAS:
+    repetidas = lineas_repetidas(paginas)
+    print("Quitamos estas líneas:", repetidas)
+    for pagina in paginas:
+        lineas = [l for l in pagina.page_content.splitlines() if l not in repetidas]
+        pagina.page_content = "\n".join(lineas)
+
+# %% [markdown]
+# ## 3. Trocear e indexar
+#
+# `RecursiveCharacterTextSplitter` corta el texto en trozos de un tamaño máximo (en caracteres, no en
+# palabras). Intenta cortar primero por párrafos, después por líneas y, si no hay más remedio, por palabras.
+# Cada fragmento conserva la ficha de su página.
+#
+# Después, cada fragmento se convierte en vector con **bge-m3** y se guarda en **Chroma**. Con un PDF largo
+# y sin GPU, esta celda es la que más tarda.
+
+# %%
+from langchain_chroma import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+CARACTERES_POR_FRAGMENTO = 800  #@param {type:"slider", min:200, max:2000, step:100}
+SOLAPE = 100  #@param {type:"slider", min:0, max:400, step:50}
+
+troceador = RecursiveCharacterTextSplitter(chunk_size=CARACTERES_POR_FRAGMENTO, chunk_overlap=SOLAPE)
+fragmentos = troceador.split_documents(paginas)
+print(len(fragmentos), "fragmentos")
+
+inicio = time.time()
+modelo_de_embeddings = HuggingFaceEmbeddings(model_name="BAAI/bge-m3",
+                                             encode_kwargs={"normalize_embeddings": True})
+indice = Chroma.from_documents(fragmentos, modelo_de_embeddings,
+                               collection_metadata={"hnsw:space": "cosine"})
+print(f"Índice listo en {time.time() - inicio:.0f} s")
+
+# %% [markdown]
+# ## 4. Preguntar
+#
+# El buscador devuelve los *k* fragmentos más parecidos a la pregunta. Con ellos montamos el mensaje para el
+# modelo, numerados y con su página, como en la sección 9 del primer notebook.
+
+# %%
+K = 4  #@param {type:"slider", min:1, max:10, step:1}
+buscador = indice.as_retriever(search_kwargs={"k": K})
+
+PROMPT_DE_SISTEMA = """Eres un asistente que responde preguntas sobre un documento.
+Normas:
+1. Responde en castellano, de forma breve y clara.
+2. Usa solo la información de los fragmentos. No añadas nada que no esté en ellos.
+3. Después de cada dato, indica entre corchetes el número del fragmento del que sale, por ejemplo [2].
+4. Si los fragmentos no contienen la respuesta, dilo («No consta en el documento»)."""
+
+
+def responder(pregunta):
+    """Busca los fragmentos y pregunta al modelo. Devuelve la respuesta y los fragmentos usados."""
+    recuperados = buscador.invoke(pregunta)
+    lineas = ["Fragmentos:"]
+    for numero, fragmento in enumerate(recuperados, start=1):
+        lineas.append(f"[{numero}] (página {fragmento.metadata['pagina']}) {fragmento.page_content}")
+    lineas.append("")
+    lineas.append("Pregunta: " + pregunta)
+    mensajes = [
+        {"role": "system", "content": PROMPT_DE_SISTEMA},
+        {"role": "user", "content": "\n".join(lineas)},
+    ]
+    return preguntar_al_modelo(mensajes), recuperados
+
+
+def lista_de_fuentes(recuperados):
+    """Una línea por fragmento: su número, su página y el principio del texto."""
+    lineas = []
+    for numero, fragmento in enumerate(recuperados, start=1):
+        principio = fragmento.page_content[:90].replace("\n", " ")
+        lineas.append(f"[{numero}] página {fragmento.metadata['pagina']}: {principio}…")
+    return lineas
+
+
+def mostrar_respuesta(pregunta):
+    respuesta, recuperados = responder(pregunta)
+    print("PREGUNTA:", pregunta)
+    print(respuesta)
+    print("Fuentes:")
+    for linea in lista_de_fuentes(recuperados):
+        print("  " + linea)
+    print()
+
+
+PREGUNTA = "¿Es obligatoria la PEC y cuánto cuenta en la nota final?"  #@param {type:"string"}
+mostrar_respuesta(PREGUNTA)
+
+# %% [markdown]
+# Compara con la respuesta del primer notebook: en la guía real, la PEC es voluntaria salvo que elijas la
+# evaluación continua, cuenta como máximo un 20 % y solo se suma si sacas al menos un 4 en el examen.
+# ¿Recoge la respuesta todos esos matices?
+#
+# Prueba con más preguntas. Algunas tienen trampa: en la guía real hay una fecha de entrega con un año que no
+# cuadra.
+
+# %%
+PREGUNTAS_DE_EJEMPLO = [
+    "¿Cuándo hay que entregar la PEC?",
+    "¿Qué material puedo llevar al examen?",
+    "¿Cuántas preguntas tiene el examen y cuánto dura?",
+    "¿Qué libro es el texto base?",
+]
+for pregunta in PREGUNTAS_DE_EJEMPLO:
+    mostrar_respuesta(pregunta)
+
+# %% [markdown]
+# ## 5. Tu turno
+#
+# Escribe tu pregunta. Si has subido tu propio PDF, pregúntale por él.
+
+# %%
+MI_PREGUNTA = "¿Hay que sacar una nota mínima en el examen?"  #@param {type:"string"}
+mostrar_respuesta(MI_PREGUNTA)
+
+# %% [markdown]
+# ## 6. ¿Qué ha fallado?
+#
+# Para comentar entre todos:
+# - **La extracción.** ¿Ha salido bien el texto de las tablas? ¿Qué ha pasado con «¿Hay PEC?»? ¿Y con los
+#   símbolos matemáticos? Si tu PDF es escaneado (una foto de cada página), no habrá salido nada: hace falta
+#   reconocimiento óptico de caracteres (OCR).
+# - **El troceado.** ¿Hay fragmentos que cortan una tabla o una frase por la mitad? Prueba otro tamaño.
+# - **La búsqueda.** Cuando la respuesta es «No consta», ¿estaba de verdad en el documento? Mira las fuentes.
+# - **El documento.** ¿Se contradice el propio documento? Un RAG repite lo que dicen los documentos, también
+#   sus errores.
+# - **La librería.** Con LangChain el código es más corto, pero cada pieza decide cosas por nosotros (cómo
+#   cortar, qué ficha guardar…). Para cambiarlas, hay que saber qué hace cada una: es lo que aprendimos en el
+#   primer notebook.
+
+# %% [markdown]
+# ## 7. Para terminar: tu asistente, con su propia ventana
+#
+# Todo lo anterior cabe detrás de una interfaz como la de cualquier chatbot. **Gradio** es una librería que
+# crea una página web a partir de una función: le decimos qué entra (una pregunta) y qué sale (la respuesta y
+# sus fuentes), y dibuja el resto. Ejecuta la celda y pregunta en la ventana que aparece debajo.
+#
+# Para pararla, pulsa el botón ■ de la celda.
+
+# %%
+import gradio as gr
+
+
+def preguntar_desde_la_interfaz(pregunta):
+    respuesta, recuperados = responder(pregunta)
+    return respuesta, "\n".join(lista_de_fuentes(recuperados))
+
+
+interfaz = gr.Interface(
+    fn=preguntar_desde_la_interfaz,
+    inputs=gr.Textbox(label="Tu pregunta"),
+    outputs=[gr.Textbox(label="Respuesta"), gr.Textbox(label="Fuentes")],
+    title="Pregúntale a tu PDF",
+    description="Responde solo con lo que dice el documento y cita los fragmentos que usa.",
+    examples=[PREGUNTA] + PREGUNTAS_DE_EJEMPLO,
+    submit_btn="Preguntar",
+    clear_btn="Borrar",
+    flagging_mode="never",
+)
+interfaz.launch(share=False)  # share=False: la ventana no tiene dirección pública en internet
