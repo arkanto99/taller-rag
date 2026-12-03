@@ -328,8 +328,6 @@ mostrar_respuesta(MI_PREGUNTA)
 # Todo lo anterior cabe detrás de una interfaz como la de cualquier chatbot. **Gradio** es una librería que
 # crea una página web a partir de una función: le decimos qué entra (una pregunta) y qué sale (la respuesta y
 # sus fuentes), y dibuja el resto. Ejecuta la celda y pregunta en la ventana que aparece debajo.
-#
-# Para pararla, pulsa el botón ■ de la celda.
 
 # %%
 import gradio as gr
@@ -351,4 +349,13 @@ interfaz = gr.Interface(
     clear_btn="Borrar",
     flagging_mode="never",
 )
-interfaz.launch(share=False)  # share=False: la ventana no tiene dirección pública en internet
+gr.close_all()  # si la celda se ejecuta dos veces, cierra la ventana anterior
+
+# share=False: la ventana no tiene dirección pública en internet
+if EN_COLAB:
+    # inline=False: no la muestra Gradio, sino Colab, y forzamos el modo claro aunque el navegador esté en oscuro
+    from google.colab import output
+    interfaz.launch(share=False, inline=False, prevent_thread_lock=True)
+    output.serve_kernel_port_as_iframe(interfaz.server_port, path="/?__theme=light", height=700)
+else:
+    interfaz.launch(share=False)
