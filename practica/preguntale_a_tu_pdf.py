@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # ---
-# Segundo notebook del taller: un RAG sobre un PDF real, «al grano», con LangChain.
+# Segundo notebook del taller: un RAG sobre un PDF real, "al grano", con LangChain.
 #
-# Mismo formato que taller_rag.py (jupytext «percent»). Se ejecuta entero con:
+# Mismo formato que taller_rag.py (jupytext "percent"). Se ejecuta entero con:
 #   python preguntale_a_tu_pdf.py      (desde la carpeta practica/, con Ollama en marcha)
 #
 # Estado: PROTOTIPO para decidir si entra en la última media hora del taller.
@@ -13,19 +13,20 @@
 # %% [markdown]
 # # Pregúntale a tu PDF
 #
-# En el primer notebook construimos un RAG pieza a pieza. Aquí hacemos lo mismo **con un PDF real** y
-# **en pocas celdas**, usando **LangChain**, una librería que ya trae hechas casi todas las piezas.
+# En el primer notebook construimos un RAG pieza a pieza. Aquí hacemos lo mismo con un PDF real y en pocas
+# celdas, usando **LangChain**, una librería que ya trae hechas casi todas las piezas.
 #
-# Por defecto usamos la **guía de estudio real** de *Inferencia Estadística* del Grado en Matemáticas de la
-# UNED (curso 2026/27). Ojo: no es la guía del primer notebook. Aquella era ficticia y estaba simplificada
-# para el ejercicio; esta es la oficial, y algunos datos son distintos. También puedes subir tu propio PDF.
+# Por defecto usamos la guía de estudio real de *Inferencia estadística* del Grado en Matemáticas de la UNED
+# (curso 2026/27). Ojo: no es la guía del primer notebook. Aquella era ficticia y estaba simplificada para el
+# ejercicio; esta es la oficial, y algunos datos son distintos. También puedes subir tu propio PDF.
 #
-# **Cada pieza de LangChain es algo que ya conoces:**
+# Cada pieza de LangChain es algo que ya conoces:
 #
 # | En el primer notebook | Aquí, con LangChain |
 # |---|---|
 # | Leer los materiales (sección 2) | `pypdf` lee el PDF; cada página es un `Document` |
 # | Trocear (sección 3) | `RecursiveCharacterTextSplitter` |
+# | Texto para buscar con su línea de contexto (sección 3) | No lo usamos aquí |
 # | Embeddings con bge-m3 (sección 4) | `HuggingFaceEmbeddings`, con el mismo modelo |
 # | El índice en ChromaDB (secciones 5 y 6) | `Chroma` |
 # | Buscar los *k* más parecidos (sección 5) | `buscador.invoke(pregunta)` |
@@ -35,7 +36,7 @@
 # %% [markdown]
 # ## 0. Preparación
 #
-# Instala las librerías y prepara el modelo de lenguaje, igual que en el primer notebook. Tarda unos minutos.
+# Instala las librerías y prepara el modelo de lenguaje. Tarda un par de minutos.
 
 # %%
 #@title Preparación (no hace falta leer el código)
@@ -122,9 +123,10 @@ print("Modelo de lenguaje:", MODELO)
 # ## 1. El documento
 #
 # Deja la dirección de la guía o, si prefieres usar un PDF tuyo, marca la casilla y súbelo cuando te lo pida.
+# Si la descarga de la guía falla, descárgala en tu ordenador, marca la casilla y súbela.
 #
-# **Antes de subir un PDF propio:** si este Colab no tiene GPU, el modelo de lenguaje es Gemini y los
-# fragmentos de tu documento **viajan a los servidores de Google**. No subas nada confidencial.
+# Antes de subir un PDF propio, ten en cuenta que en Colab se sube a un ordenador de Google. Y sin GPU, como
+# en el taller, sus fragmentos se envían además a Gemini. No subas nada confidencial.
 
 # %%
 URL_DEL_PDF = "https://www.dykinson.com/wp-content/uploads/2026/07/61023104_2027.pdf"  #@param {type:"string"}
@@ -139,8 +141,12 @@ else:
     FICHERO_PDF = "documento.pdf"
     # Algunos servidores rechazan las descargas que no dicen ser un navegador
     peticion = urllib.request.Request(URL_DEL_PDF, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(peticion) as respuesta, open(FICHERO_PDF, "wb") as fichero:
-        fichero.write(respuesta.read())
+    try:
+        with urllib.request.urlopen(peticion) as respuesta, open(FICHERO_PDF, "wb") as fichero:
+            fichero.write(respuesta.read())
+    except OSError:
+        raise RuntimeError("No he podido descargar el PDF. Descárgalo en tu ordenador, marca la casilla "
+                           "SUBIR_MI_PDF y vuelve a ejecutar la celda.") from None
 
 print("Documento:", FICHERO_PDF, "·", round(os.path.getsize(FICHERO_PDF) / 1024), "KB")
 
@@ -151,8 +157,8 @@ print("Documento:", FICHERO_PDF, "·", round(os.path.getsize(FICHERO_PDF) / 1024
 # va en `page_content` y la ficha en `metadata`. Aquí la ficha dice de qué fichero y de qué página sale,
 # para poder citarlo después.
 #
-# Mira la página de la evaluación: es una tabla de campos, como la guía del primer notebook. ¿Qué responde
-# el texto a «¿Hay PEC?»?
+# En la guía, la página 11 es la de la evaluación: una tabla de campos. ¿Qué pone al lado de "¿Hay PEC?"?
+# (Si usas tu propio PDF, cambia el número de página.)
 
 # %%
 from langchain_core.documents import Document
@@ -172,9 +178,8 @@ PAGINA_A_VER = 11  #@param {type:"integer"}
 print(paginas[PAGINA_A_VER - 1].page_content)
 
 # %% [markdown]
-# Fíjate también en el final de cada página: la misma cabecera y el mismo pie se repiten en todas. Al
-# trocear, se colarían en muchos fragmentos. Los quitamos: las líneas que aparecen en más de la mitad de las
-# páginas.
+# Arriba y abajo de cada página se repiten la misma cabecera y el mismo pie. Al trocear, se colarían en
+# muchos fragmentos, así que quitamos las líneas que salen en más de la mitad de las páginas.
 
 # %%
 QUITAR_LINEAS_REPETIDAS = True  #@param {type:"boolean"}
@@ -199,12 +204,14 @@ if QUITAR_LINEAS_REPETIDAS:
 # %% [markdown]
 # ## 3. Trocear e indexar
 #
-# `RecursiveCharacterTextSplitter` corta el texto en trozos de un tamaño máximo (en caracteres, no en
-# palabras). Intenta cortar primero por párrafos, después por líneas y, si no hay más remedio, por palabras.
-# Cada fragmento conserva la ficha de su página.
+# `RecursiveCharacterTextSplitter` corta el texto en trozos de un tamaño máximo, en caracteres y no en
+# palabras: 800 caracteres son unas 130 palabras. Intenta cortar primero por párrafos, después por líneas y,
+# si no hay más remedio, por palabras. Cada página se trocea por separado y cada fragmento conserva la ficha
+# de su página. Por eso, una tabla que pasa de una página a la siguiente queda partida.
 #
-# Después, cada fragmento se convierte en vector con **bge-m3** y se guarda en **Chroma**. Con un PDF largo
-# y sin GPU, esta celda es la que más tarda.
+# Después, cada fragmento se convierte en vector con bge-m3 y se guarda en Chroma. Antes hay que descargar
+# bge-m3 (unos 2 GB): cada notebook de Colab tiene su propia máquina, así que se descarga otra vez aunque ya
+# lo hicieras en el primero. Con un PDF largo y sin GPU, esta celda es la que más tarda.
 
 # %%
 from langchain_chroma import Chroma
@@ -229,7 +236,7 @@ print(f"Índice listo en {time.time() - inicio:.0f} s")
 # ## 4. Preguntar
 #
 # El buscador devuelve los *k* fragmentos más parecidos a la pregunta. Con ellos montamos el mensaje para el
-# modelo, numerados y con su página, como en la sección 9 del primer notebook.
+# modelo: cada fragmento numerado y con la página de la que sale.
 
 # %%
 K = 4  #@param {type:"slider", min:1, max:10, step:1}
@@ -240,7 +247,7 @@ Normas:
 1. Responde en castellano, de forma breve y clara.
 2. Usa solo la información de los fragmentos. No añadas nada que no esté en ellos.
 3. Después de cada dato, indica entre corchetes el número del fragmento del que sale, por ejemplo [2].
-4. Si los fragmentos no contienen la respuesta, dilo («No consta en el documento»)."""
+4. Si los fragmentos no contienen la respuesta, dilo ("No consta en el documento")."""
 
 
 def responder(pregunta):
@@ -283,10 +290,11 @@ mostrar_respuesta(PREGUNTA)
 # %% [markdown]
 # Compara con la respuesta del primer notebook: en la guía real, la PEC es voluntaria salvo que elijas la
 # evaluación continua, cuenta como máximo un 20 % y solo se suma si sacas al menos un 4 en el examen.
-# ¿Recoge la respuesta todos esos matices?
+# ¿Recoge la respuesta todos esos matices? (Ese 20 % coincide por casualidad con la guía ficticia del curso
+# pasado del primer notebook; no tienen nada que ver.)
 #
-# Prueba con más preguntas. Algunas tienen trampa: en la guía real hay una fecha de entrega con un año que no
-# cuadra.
+# Prueba con más preguntas. Una tiene trampa: en la guía real hay una fecha de entrega con un año que no
+# cuadra. (Este comentario vale para la guía; si usas tu propio PDF, cambia las preguntas.)
 
 # %%
 PREGUNTAS_DE_EJEMPLO = [
@@ -310,20 +318,19 @@ mostrar_respuesta(MI_PREGUNTA)
 # %% [markdown]
 # ## 6. ¿Qué ha fallado?
 #
-# Para comentar entre todos:
-# - **La extracción.** ¿Ha salido bien el texto de las tablas? ¿Qué ha pasado con «¿Hay PEC?»? ¿Y con los
-#   símbolos matemáticos? Si tu PDF es escaneado (una foto de cada página), no habrá salido nada: hace falta
-#   reconocimiento óptico de caracteres (OCR).
-# - **El troceado.** ¿Hay fragmentos que cortan una tabla o una frase por la mitad? Prueba otro tamaño.
-# - **La búsqueda.** Cuando la respuesta es «No consta», ¿estaba de verdad en el documento? Mira las fuentes.
-# - **El documento.** ¿Se contradice el propio documento? Un RAG repite lo que dicen los documentos, también
-#   sus errores.
-# - **La librería.** Con LangChain el código es más corto, pero cada pieza decide cosas por nosotros (cómo
-#   cortar, qué ficha guardar…). Para cambiarlas, hay que saber qué hace cada una: es lo que aprendimos en el
-#   primer notebook.
+# Para comentar entre todos. ¿Se ha leído bien la tabla de evaluación? ¿Y los símbolos matemáticos? ¿Hay
+# fragmentos que cortan una tabla o una frase por la mitad? Cuando la respuesta es "No consta", ¿estaba de
+# verdad en el PDF? Mira las fuentes. ¿Se contradice el propio documento? Un RAG repite lo que dicen los
+# documentos, también sus errores.
+#
+# Si tu PDF es escaneado (una foto de cada página), no habrá salido texto: hace falta reconocimiento óptico
+# de caracteres (OCR).
+#
+# LangChain acorta el código, pero cada pieza decide cosas por nosotros: dónde cortar, qué ficha guardar…
+# Para cambiarlas hay que saber qué hace cada una.
 
 # %% [markdown]
-# ## 7. Para terminar: tu asistente, con su propia ventana
+# ## 7. Una ventana para preguntar
 #
 # Todo lo anterior cabe detrás de una interfaz como la de cualquier chatbot. **Gradio** es una librería que
 # crea una página web a partir de una función: le decimos qué entra (una pregunta) y qué sale (la respuesta y
