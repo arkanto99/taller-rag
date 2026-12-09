@@ -45,6 +45,7 @@ import re
 import shutil
 import subprocess
 import sys
+import textwrap
 import time
 import unicodedata
 import urllib.request
@@ -1337,6 +1338,12 @@ print("Fragmentos que recibe el modelo:", [f["id"] for f in recuperados])
 # - **Posición (MRR@k)**: 1 si el primer fragmento útil sale el primero, 1/2 si sale el segundo, 1/3 si sale el
 #   tercero…, y 0 si no sale ninguno entre los *k* primeros. Después, la media de todas las preguntas.
 #
+# Separamos las preguntas en dos grupos:
+# - **Con las palabras de los documentos**: las palabras importantes de la pregunta aparecen tal cual en el
+#   pasaje que la responde ("¿Qué es la información de Fisher?").
+# - **Con otras palabras**: la pregunta dice lo mismo de otra manera, como lo diría un alumno ("¿Qué es la
+#   campana de Gauss?", cuando los apuntes hablan de la distribución normal).
+#
 # Aquí *k* empieza en 3, uno menos que en el resto del notebook. Prueba con otros valores: con *k* más grande,
 # a todos los buscadores les resulta más fácil acertar.
 
@@ -1362,11 +1369,11 @@ def preguntas_evaluables(fragmentos_usados):
     return [p for p in PREGUNTAS_REFERENCIA if p["fuentes"] and set(p["fuentes"]) <= unidades]
 
 
-def evaluar(buscador, k, fragmentos_usados):
-    """Calcula recall@k y MRR sobre las preguntas que se pueden responder con estos fragmentos."""
+def evaluar(buscador, k, preguntas, fragmentos_usados):
+    """Calcula recall@k y MRR@k de un buscador sobre una lista de preguntas."""
     fragmentos_por_id = {f["id"]: f for f in fragmentos_usados}
     recalls, rangos_reciprocos = [], []
-    for p in preguntas_evaluables(fragmentos_usados):
+    for p in preguntas:
         ids = buscador(p["pregunta"], k)
         encontradas = set()
         for id_ in ids:
@@ -1397,14 +1404,78 @@ buscadores = {
     "por significado (bge-m3)": ids_por_significado,
     "híbrido (RRF)": buscar_hibrido,
 }
-print(len(preguntas_evaluables(fragmentos)), "preguntas con respuesta en los materiales de este curso")
+evaluables = preguntas_evaluables(fragmentos)  # las que tienen respuesta en los materiales de este curso
+grupos = {
+    "con las palabras de los documentos": [p for p in evaluables if p["vocabulario"] == "el de los documentos"],
+    "con otras palabras": [p for p in evaluables if p["vocabulario"] == "otras palabras"],
+    "todas": evaluables,
+}
+
 filas = []
-for nombre, buscador in buscadores.items():
-    recall, mrr = evaluar(buscador, K_EVALUACION, fragmentos)
-    filas.append({"buscador": nombre, f"recall@{K_EVALUACION}": recall, f"MRR@{K_EVALUACION}": mrr})
+for nombre_grupo, preguntas in grupos.items():
+    for nombre, buscador in buscadores.items():
+        recall, mrr = evaluar(buscador, K_EVALUACION, preguntas, fragmentos)
+        filas.append({"preguntas": f"{nombre_grupo} ({len(preguntas)})", "buscador": nombre,
+                      f"recall@{K_EVALUACION}": recall, f"MRR@{K_EVALUACION}": mrr})
+resultados = pd.DataFrame(filas)
+mostrar(resultados)
+
+# Lo mismo en barras: para cada grupo de preguntas, una barra por buscador
+figura, ejes = plt.subplots(1, 2, figsize=(14, 4), sharey=True)
+for eje, medida in zip(ejes, [f"recall@{K_EVALUACION}", f"MRR@{K_EVALUACION}"]):
+    tabla = resultados.pivot(index="preguntas", columns="buscador", values=medida)
+    tabla = tabla.loc[resultados["preguntas"].unique(), list(buscadores)]  # mismo orden que la tabla
+    tabla.index = [textwrap.fill(nombre, 20) for nombre in tabla.index]  # los nombres largos, en varias líneas
+    tabla.plot.bar(ax=eje, rot=0, ylim=(0, 1), title=medida, legend=False)
+    eje.set_xlabel("")
+ejes[1].legend(loc="upper left", bbox_to_anchor=(1, 1))
+plt.show()
+
+# %% [markdown]
+# ### Pregunta a pregunta
+#
+# La media esconde dónde falla cada buscador. La tabla dice, para cada pregunta, en qué puesto sale el primer
+# fragmento útil (de los 20 primeros) con cada buscador. Un "—" es que no sale ninguno.
+
+# %%
+def puesto_del_primer_util(ids, fuentes):
+    fragmentos_por_id = {f["id"]: f for f in fragmentos}
+    for puesto, id_ in enumerate(ids, start=1):
+        if es_util(id_, fuentes, fragmentos_por_id):
+            return puesto
+    return "—"
+
+
+filas = []
+for p in evaluables:
+    fila = {"pregunta": p["pregunta"], "vocabulario": p["vocabulario"]}
+    for nombre, buscador in buscadores.items():
+        fila[nombre] = puesto_del_primer_util(buscador(p["pregunta"], 20), p["fuentes"])
+    filas.append(fila)
 mostrar(pd.DataFrame(filas))
 
 # %% [markdown]
-# Son pocas preguntas, escritas por quien conoce los documentos: una diferencia pequeña entre buscadores no
-# es concluyente. Lo útil es repetir la misma batería cada vez que se cambia algo (el troceado, el modelo de
-# embeddings, el buscador) y comprobar si mejora o empeora.
+# ### Qué dicen los resultados
+#
+# Con las palabras de los documentos, BM25 acierta a la primera en todas y la búsqueda por significado queda
+# por detrás. Con otras palabras pasa lo contrario: BM25 casi nunca encuentra el pasaje, porque no comparte
+# palabras con la pregunta ("tutorías" no es "tutoría", y "campana de Gauss" no es "distribución normal"). La
+# búsqueda por significado encuentra la mayoría.
+#
+# El híbrido es casi tan bueno como BM25 en el primer grupo, pero en el segundo se queda lejos de la búsqueda
+# por significado. RRF premia a los fragmentos que salen en las dos listas: si BM25 devuelve fragmentos que
+# solo coinciden en alguna palabra suelta, esos fragmentos adelantan al bueno, que solo sale en la lista por
+# significado. Combinar dos buscadores no garantiza quedarse con lo mejor de cada uno.
+#
+# Y hay preguntas sencillas que no resuelve ninguno. "¿Cómo pido que me revisen la nota del examen?" tiene
+# respuesta en la guía (las revisiones de calificación se piden por correo desde el curso virtual), pero
+# ningún buscador la encuentra entre los 20 primeros. Harían falta más piezas, como reescribir la pregunta
+# antes de buscar o reordenar los resultados con otro modelo (un *reranker*).
+#
+# ¿Qué buscador elegirías? Depende de tus documentos y, sobre todo, de cómo pregunten tus usuarios. Si los
+# alumnos usan el vocabulario de la guía, BM25 basta y es el más sencillo. Si preguntan a su manera, hace
+# falta buscar por significado, y quizá algo más. Por eso conviene probar con preguntas reales de alumnos, no
+# solo con las que escribe quien conoce los documentos.
+#
+# Son pocas preguntas: una diferencia pequeña no es concluyente. Lo útil es repetir la misma batería cada vez
+# que se cambia algo (el troceado, el modelo de embeddings, el buscador) y comprobar si mejora o empeora.

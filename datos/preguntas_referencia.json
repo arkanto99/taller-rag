@@ -1,10 +1,11 @@
 {
-  "aviso": "Preguntas de referencia del taller. Cada fuente útil se indica como documento#unidad: el bloque de la guía, el minuto de la tutoría o el apartado de los apuntes. Una lista vacía significa que la respuesta no está en los materiales.",
+  "aviso": "Preguntas de referencia del taller. Cada fuente útil se indica como documento#unidad: el bloque de la guía, el minuto de la tutoría o el apartado de los apuntes. Una lista vacía significa que la respuesta no está en los materiales. El campo «vocabulario» dice si las palabras importantes de la pregunta aparecen tal cual en los pasajes que la responden («el de los documentos») o si la pregunta lo dice de otra manera («otras palabras»).",
   "preguntas": [
     {
       "id": "P01",
       "indice": "A",
       "tipo": "la pregunta del caso",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Es obligatoria la PEC y cuánto cuenta en la nota final?",
       "respuesta": "Sí: es un trabajo práctico obligatorio y cuenta un 30 % de la nota final. Los cuestionarios de autoevaluación, que también se llaman «PEC», son voluntarios y no cuentan.",
       "fuentes": ["guia-ie-2026-27#pec", "guia-ie-2026-27#otras", "tutoria-ie-2027-03-12#14:50", "tutoria-ie-2027-03-12#15:15"]
@@ -12,7 +13,8 @@
     {
       "id": "P02",
       "indice": "A",
-      "tipo": "otras palabras",
+      "tipo": "otro nombre de la PEC",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Cuánto cuenta el trabajo?",
       "respuesta": "Un 30 % de la nota final.",
       "fuentes": ["guia-ie-2026-27#pec", "tutoria-ie-2027-03-12#15:15"]
@@ -21,6 +23,7 @@
       "id": "P03",
       "indice": "A",
       "tipo": "misma palabra, otro sentido",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿El examen es tipo test?",
       "respuesta": "Es mixto: 10 preguntas tipo test y 2 problemas de desarrollo.",
       "fuentes": ["guia-ie-2026-27#presencial", "tutoria-ie-2027-03-12#20:40"]
@@ -29,6 +32,7 @@
       "id": "P04",
       "indice": "A",
       "tipo": "dato del curso vigente",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Cuándo se entrega la PEC?",
       "respuesta": "Hacia el 15 de mayo.",
       "fuentes": ["guia-ie-2026-27#pec", "tutoria-ie-2027-03-12#17:40"]
@@ -37,6 +41,7 @@
       "id": "P05",
       "indice": "A",
       "tipo": "curso anterior",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Cuánto contaba la PEC el curso pasado?",
       "respuesta": "En el curso 2025/26 contaba un 20 % de la nota final.",
       "fuentes": ["guia-ie-2025-26#pec"]
@@ -45,6 +50,7 @@
       "id": "P06",
       "indice": "A",
       "tipo": "dato",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Cuántas preguntas tiene el examen y cuánto dura?",
       "respuesta": "10 preguntas tipo test y 2 problemas, en 120 minutos.",
       "fuentes": ["guia-ie-2026-27#presencial", "tutoria-ie-2027-03-12#20:40"]
@@ -53,6 +59,7 @@
       "id": "P07",
       "indice": "A",
       "tipo": "combinar varios fragmentos",
+      "vocabulario": "el de los documentos",
       "pregunta": "Si saco un 4 en el examen y un 9 en la PEC, ¿apruebo?",
       "respuesta": "No: para sumar la PEC hace falta al menos un 5 en el examen, así que la nota final es la del examen (4), aunque 0,7 × 4 + 0,3 × 9 dé 5,5.",
       "fuentes": ["guia-ie-2026-27#presencial", "guia-ie-2026-27#nota", "tutoria-ie-2027-03-12#19:45"]
@@ -60,7 +67,8 @@
     {
       "id": "P08",
       "indice": "A",
-      "tipo": "pregunta muy distinta del texto",
+      "tipo": "pregunta coloquial",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Me juego mucho si no entrego lo del Excel?",
       "respuesta": "Sí: la PEC (el trabajo de simulación, que se puede hacer con hoja de cálculo) es obligatoria para aprobar y cuenta un 30 % de la nota final.",
       "fuentes": ["guia-ie-2026-27#pec", "guia-ie-2026-27#nota", "tutoria-ie-2027-03-12#15:15", "tutoria-ie-2027-03-12#16:15"]
@@ -69,6 +77,7 @@
       "id": "P09",
       "indice": "A",
       "tipo": "dato",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Puedo llevar calculadora al examen?",
       "respuesta": "Sí, una calculadora no programable. Las tablas estadísticas se entregan con el examen.",
       "fuentes": ["guia-ie-2026-27#presencial", "tutoria-ie-2027-03-12#20:40"]
@@ -77,6 +86,7 @@
       "id": "P10",
       "indice": "A",
       "tipo": "relación entre temas",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Qué tengo que repasar antes del tema de tests de hipótesis?",
       "respuesta": "Los temas 2 (familias de distribuciones) y 3 (estimación de parámetros), en especial la función de verosimilitud y el estimador de máxima verosimilitud.",
       "fuentes": ["guia-ie-2026-27#contenidos", "tutoria-ie-2027-03-12#00:50"]
@@ -85,6 +95,7 @@
       "id": "P11",
       "indice": "A",
       "tipo": "contenido de los apuntes",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Qué es un error de tipo I?",
       "respuesta": "Rechazar la hipótesis nula cuando es cierta.",
       "fuentes": ["apuntes-ugr-hipotesis#errores-de-los-tests-de-hipotesis", "tutoria-ie-2027-03-12#10:05"]
@@ -93,6 +104,7 @@
       "id": "P12",
       "indice": "A",
       "tipo": "no está en los materiales",
+      "vocabulario": "el de los documentos",
       "pregunta": "Si estoy enfermo, ¿puedo entregar la PEC después del 15 de mayo?",
       "respuesta": "No consta: la guía no dice nada sobre aplazamientos. Hay que preguntarlo al equipo docente en el foro general de la asignatura.",
       "fuentes": []
@@ -101,6 +113,7 @@
       "id": "P13",
       "indice": "A",
       "tipo": "organización",
+      "vocabulario": "otras palabras",
       "pregunta": "¿Cuándo son las tutorías?",
       "respuesta": "Cada quince días, los jueves de 18:00 a 19:00, por videoconferencia; las sesiones se graban.",
       "fuentes": ["guia-ie-2026-27#tutorizacion"]
@@ -109,6 +122,7 @@
       "id": "P14",
       "indice": "A",
       "tipo": "contenido de los apuntes",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Qué dice el lema de Neyman-Pearson?",
       "respuesta": "Para contrastar dos hipótesis simples, el test más potente de un tamaño dado es el que rechaza la hipótesis nula cuando el cociente de verosimilitudes supera un umbral.",
       "fuentes": ["apuntes-ugr-hipotesis#tests-de-neyman-pearson", "tutoria-ie-2027-03-12#13:00"]
@@ -117,6 +131,7 @@
       "id": "P15",
       "indice": "A",
       "tipo": "contenido de los apuntes",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Qué es la información de Fisher?",
       "respuesta": "La varianza del score (la derivada del logaritmo de la verosimilitud respecto al parámetro); mide cuánta información aporta la muestra sobre el parámetro.",
       "fuentes": ["apuntes-ugr-estimacion#score-hipotesis-de-regularidad-y-funcion-de-informacion-de-fisher", "tutoria-ie-2027-03-12#02:10", "tutoria-ie-2027-03-12#03:55"]
@@ -125,6 +140,7 @@
       "id": "P16",
       "indice": "A",
       "tipo": "contenido de los apuntes",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Qué es un p-valor?",
       "respuesta": "Según los apuntes, un estadístico con valores entre 0 y 1 que permite describir el test: se rechaza la hipótesis nula si el p-valor es menor o igual que el nivel de significación, y los valores pequeños dan evidencia a favor de la alternativa. En la tutoría se da la idea intuitiva: la probabilidad, si la nula es cierta, de obtener un resultado tan extremo como el observado o más.",
       "fuentes": ["apuntes-ugr-hipotesis#descripcion-de-un-test-mediante-p-valores", "tutoria-ie-2027-03-12#22:00"]
@@ -133,6 +149,7 @@
       "id": "P17",
       "indice": "A",
       "tipo": "contenido de los apuntes",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Qué es una familia conjugada?",
       "respuesta": "Una familia de distribuciones a priori tal que la distribución a posteriori pertenece a la misma familia.",
       "fuentes": ["apuntes-ugr-bayesiana#familias-conjugadas"]
@@ -141,6 +158,7 @@
       "id": "P18",
       "indice": "A",
       "tipo": "organización",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Quién corrige la PEC?",
       "respuesta": "El equipo docente. La tutora del centro asociado puede orientar sobre el planteamiento, pero no la califica.",
       "fuentes": ["guia-ie-2026-27#tutorizacion", "tutoria-ie-2027-03-12#18:45"]
@@ -149,14 +167,133 @@
       "id": "P19",
       "indice": "A",
       "tipo": "organización",
+      "vocabulario": "otras palabras",
       "pregunta": "¿Qué libros puedo consultar además de los apuntes?",
       "respuesta": "Casella y Berger (2002), DeGroot y Schervish (2012) y Rohatgi y Saleh (2015).",
       "fuentes": ["guia-ie-2026-27#complementaria"]
     },
     {
+      "id": "P20",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Para cuándo hay que tener lista la práctica?",
+      "respuesta": "Hacia el 15 de mayo.",
+      "fuentes": ["guia-ie-2026-27#pec", "tutoria-ie-2027-03-12#17:40"]
+    },
+    {
+      "id": "P21",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Se puede hacer la práctica entre dos?",
+      "respuesta": "Sí: la PEC puede hacerse de forma individual o en pareja.",
+      "fuentes": ["guia-ie-2026-27#pec", "tutoria-ie-2027-03-12#16:15"]
+    },
+    {
+      "id": "P22",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "Si suspendo en junio, ¿tengo que volver a hacer la práctica?",
+      "respuesta": "No: la nota de la PEC se conserva para la convocatoria extraordinaria de septiembre del mismo curso, pero no para cursos posteriores.",
+      "fuentes": ["guia-ie-2026-27#pec"]
+    },
+    {
+      "id": "P23",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Cuánto tiempo tengo que estudiar cada semana?",
+      "respuesta": "Se recomiendan unas 10 horas semanales.",
+      "fuentes": ["guia-ie-2026-27#metodologia"]
+    },
+    {
+      "id": "P24",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Hay que saber programar?",
+      "respuesta": "No hace falta experiencia previa en programación: la PEC se hace con R o con una hoja de cálculo, y en el curso virtual hay una guía de iniciación.",
+      "fuentes": ["guia-ie-2026-27#requisitos"]
+    },
+    {
+      "id": "P25",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Las clases se pueden ver luego?",
+      "respuesta": "Sí: las tutorías se graban y quedan disponibles en el curso virtual.",
+      "fuentes": ["guia-ie-2026-27#tutorizacion", "guia-ie-2026-27#recursos"]
+    },
+    {
+      "id": "P26",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿En qué cuatrimestre se da la asignatura?",
+      "respuesta": "En el segundo semestre.",
+      "fuentes": ["guia-ie-2026-27#presentacion"]
+    },
+    {
+      "id": "P27",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Cómo pido que me revisen la nota del examen?",
+      "respuesta": "Por correo electrónico desde el curso virtual: las cuestiones de un estudiante concreto, como una revisión de calificación, no se tratan en los foros.",
+      "fuentes": ["guia-ie-2026-27#atencion"]
+    },
+    {
+      "id": "P28",
+      "indice": "A",
+      "tipo": "organización",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Dónde pregunto si no entiendo un ejercicio?",
+      "respuesta": "En el foro del tema correspondiente, en el curso virtual. Las dudas de organización van al foro general.",
+      "fuentes": ["guia-ie-2026-27#atencion", "tutoria-ie-2027-03-12#28:15"]
+    },
+    {
+      "id": "P29",
+      "indice": "A",
+      "tipo": "contenido de los apuntes",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Qué es la campana de Gauss?",
+      "respuesta": "La distribución normal, también llamada gaussiana.",
+      "fuentes": ["apuntes-ugr-familias#distribucion-normal"]
+    },
+    {
+      "id": "P30",
+      "indice": "A",
+      "tipo": "contenido de los apuntes",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Cómo sé si un estimador acierta en promedio?",
+      "respuesta": "Si es insesgado: su esperanza coincide con el valor que estima.",
+      "fuentes": ["apuntes-ugr-estimacion#estimadores-insesgados"]
+    },
+    {
+      "id": "P31",
+      "indice": "A",
+      "tipo": "contenido de los apuntes",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Qué le pasa a un buen estimador cuando tengo muchísimos datos?",
+      "respuesta": "Que se acerca al verdadero valor del parámetro a medida que crece la muestra: es consistente.",
+      "fuentes": ["apuntes-ugr-estimacion#consistencia-de-sucesiones-de-estimadores"]
+    },
+    {
+      "id": "P32",
+      "indice": "A",
+      "tipo": "contenido de los apuntes",
+      "vocabulario": "otras palabras",
+      "pregunta": "¿Cómo cambia lo que pienso de un parámetro después de ver los datos?",
+      "respuesta": "Con el teorema de Bayes: la distribución a priori se combina con la verosimilitud de la muestra y da la distribución a posteriori.",
+      "fuentes": ["apuntes-ugr-bayesiana#introduccion"]
+    },
+    {
       "id": "B01",
       "indice": "B",
       "tipo": "ambigua: no dice la asignatura",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Es obligatoria la PEC?",
       "respuesta": "Depende de la asignatura: en Inferencia estadística es obligatoria y cuenta un 30 %; en Modelos lineales es voluntaria y suma hasta 1 punto.",
       "fuentes": ["guia-ie-2026-27#pec", "guia-ml-2026-27#pec"]
@@ -165,6 +302,7 @@
       "id": "B02",
       "indice": "B",
       "tipo": "una asignatura concreta",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿Cuánto suma la PEC en Modelos lineales?",
       "respuesta": "Hasta 1 punto sobre la nota del examen, siempre que en el examen se saque al menos un 5.",
       "fuentes": ["guia-ml-2026-27#pec", "guia-ml-2026-27#nota"]
@@ -173,6 +311,7 @@
       "id": "B03",
       "indice": "B",
       "tipo": "comparar asignaturas",
+      "vocabulario": "el de los documentos",
       "pregunta": "¿En qué asignatura pesa más la PEC?",
       "respuesta": "En Inferencia estadística, donde es obligatoria y cuenta un 30 %; en Modelos lineales es voluntaria y suma como mucho 1 punto.",
       "fuentes": ["guia-ie-2026-27#pec", "guia-ml-2026-27#pec"]
