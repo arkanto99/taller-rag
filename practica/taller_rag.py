@@ -21,7 +21,7 @@
 #
 # > **"¿Es obligatoria la PEC y cuánto cuenta en la nota final?"**
 #
-# **Cómo se usa este notebook**
+# ### Cómo se usa este notebook
 # - Cada bloque gris es una *celda*. Se ejecuta con el botón ▶ de su izquierda o con `Mayús + Intro`.
 # - Hay que ejecutarlas en orden, de arriba abajo.
 # - No hace falta escribir código. En algunas celdas hay deslizadores o cajas de texto para cambiar un valor:
@@ -210,9 +210,6 @@ if USAR_OLLAMA:
 else:
     from google.colab import ai
 
-print("Modelo:", MODELO)
-
-
 def preguntar_al_modelo(mensajes):
     """Envía los mensajes al modelo y devuelve el texto de su respuesta."""
     if USAR_OLLAMA:
@@ -249,8 +246,8 @@ print(preguntar_al_modelo([{"role": "user", "content": MI_PREGUNTA}]))
 # - La guía de estudio de este curso (2026/27) y la del curso pasado (2025/26). Son *ficticias*, pero siguen
 #   la plantilla de las guías de la UNED.
 # - La transcripción automática de una tutoría grabada, también ficticia.
-# - Los apuntes de la asignatura, que son reales: los de la Universidad de Granada (Herrera Poyatos et al.),
-#   escritos en LaTeX y publicados con licencia CC BY 4.0.
+# - Unos apuntes reales de la misma materia: los de *Inferencia Estadística* de la Universidad de Granada
+#   (Herrera Poyatos et al.), escritos en LaTeX y publicados con licencia CC BY 4.0.
 
 # %%
 #@title Funciones para leer los documentos
@@ -497,7 +494,7 @@ def trocear_tamano_fijo(guia, palabras_por_fragmento, solape):
                 unidades.append(unidad)
         numero = len(fragmentos) + 1
         fragmentos.append({
-            "id": guia["id"] + "#trozo-" + str(numero).zfill(2),
+            "id": guia["id"] + "#fragmento-" + str(numero).zfill(2),
             "texto": " ".join(p for p, _ in trozo),
             "unidades": unidades,  # de qué bloques de la guía tiene algo este fragmento
             "ficha": {"asignatura": guia["asignatura"], "curso": guia["curso"], "tipo": guia["tipo"]},
@@ -548,7 +545,7 @@ mostrar_en_columnas(columnas)
 
 # %%
 #@title Funciones para trocear por estructura (no hace falta leer el código)
-CONTEXTUALIZAR = True  # la casilla está en la celda "Un texto para citar y otro para buscar"
+CONTEXTUALIZAR = True  # la casilla está en la celda "Una línea de contexto delante"
 
 
 def nuevo_fragmento(id_fragmento, contexto, texto, unidades, ficha):
@@ -681,25 +678,25 @@ MINUTOS_POR_TRAMO = 2  #@param {type:"slider", min:1, max:6, step:1}
 MAXIMO_DE_PALABRAS_APUNTES = 350  #@param {type:"slider", min:100, max:1000, step:50}
 
 # De momento, solo los materiales de este curso. La guía del curso pasado entra en la sección 8.
-fragmentos = trocear_todo([guia], [tutoria], apuntes)
+fragmentos_de_prueba = trocear_todo([guia], [tutoria], apuntes)
 
 # Cuántos fragmentos salen de cada material y de qué tamaño
 filas = []
-for f in fragmentos:
+for f in fragmentos_de_prueba:
     filas.append({"material": f["ficha"]["tipo"], "palabras": len(f["texto"].split())})
 resumen = pd.DataFrame(filas).groupby("material")["palabras"].agg(["count", "mean", "min", "max"]).round(0)
 resumen.columns = ["fragmentos", "palabras de media", "mínimo", "máximo"]
-print(len(fragmentos), "fragmentos en total")
+print(len(fragmentos_de_prueba), "fragmentos en total")
 mostrar(resumen.reset_index())
 
 # Un ejemplo de cada material
-ejemplo_guia = [f for f in fragmentos if f["id"] == "guia-ie-2026-27#pec"][0]
-ejemplo_tutoria = [f for f in fragmentos if f["ficha"]["tipo"] != "apuntes" and "pe ce" in f["texto"]][0]
-ejemplo_apuntes = [f for f in fragmentos if f["id"].startswith("apuntes-ugr-hipotesis#errores-de-los-tests")][0]
+ejemplo_guia = [f for f in fragmentos_de_prueba if f["id"] == "guia-ie-2026-27#pec"][0]
+ejemplo_tutoria = [f for f in fragmentos_de_prueba if f["ficha"]["tipo"] != "apuntes" and "pe ce" in f["texto"]][0]
+ejemplo_apuntes = [f for f in fragmentos_de_prueba if f["id"].startswith("apuntes-ugr-hipotesis#errores-de-los-tests")][0]
 mostrar_en_columnas([columna(f["id"], f["texto"]) for f in [ejemplo_guia, ejemplo_tutoria, ejemplo_apuntes]])
 
 # %% [markdown]
-# ### Un texto para citar y otro para buscar
+# ### Una línea de contexto delante
 #
 # Como vimos en la sección 2, cada fragmento guarda el texto original, que es el que se cita, y otro
 # normalizado para buscar. A este segundo le añadimos ahora, si `CONTEXTUALIZAR` está activado, una línea
@@ -712,8 +709,8 @@ mostrar_en_columnas([columna(f["id"], f["texto"]) for f in [ejemplo_guia, ejempl
 CONTEXTUALIZAR = True  #@param {type:"boolean"}
 
 # Volvemos a trocear con la casilla como esté (tarda un instante: aquí aún no hay vectores)
-fragmentos = trocear_todo([guia], [tutoria], apuntes)
-ejemplo_tutoria = [f for f in fragmentos if f["ficha"]["tipo"] != "apuntes" and "pe ce" in f["texto"]][0]
+fragmentos_de_prueba = trocear_todo([guia], [tutoria], apuntes)
+ejemplo_tutoria = [f for f in fragmentos_de_prueba if f["ficha"]["tipo"] != "apuntes" and "pe ce" in f["texto"]][0]
 
 mostrar_en_columnas([
     columna("Texto original (para citar)", ejemplo_tutoria["texto"]),
@@ -722,9 +719,9 @@ mostrar_en_columnas([
 
 # %%
 #@title Todos los fragmentos (pulsa en un texto para verlo entero)
-mostrar(pd.DataFrame({"id": [f["id"] for f in fragmentos],
-                      "palabras": [len(f["texto"].split()) for f in fragmentos],
-                      "texto": [f["texto"] for f in fragmentos]}))
+mostrar(pd.DataFrame({"id": [f["id"] for f in fragmentos_de_prueba],
+                      "palabras": [len(f["texto"].split()) for f in fragmentos_de_prueba],
+                      "texto": [f["texto"] for f in fragmentos_de_prueba]}))
 
 # %% [markdown]
 # ## 4. Embeddings
@@ -747,7 +744,7 @@ def vectorizar(textos):
     return modelo.encode(textos, normalize_embeddings=True)
 
 
-f_pec = [f for f in fragmentos if f["id"] == "guia-ie-2026-27#pec"][0]
+f_pec = [f for f in fragmentos_de_prueba if f["id"] == "guia-ie-2026-27#pec"][0]
 vector_pec = vectorizar([f_pec["texto_busqueda"]])[0]
 print("El bloque de la PEC se convierte en", len(vector_pec), "números. Los primeros:")
 print(np.round(vector_pec[:8], 2))
@@ -756,8 +753,7 @@ print(np.round(vector_pec[:8], 2))
 # ### ¿Cuánto se parecen dos textos?
 #
 # Para comparar dos vectores se usa la **similitud del coseno**: mide si los dos vectores "apuntan" hacia el
-# mismo sitio, como dos flechas en un mapa. Vale 1 si apuntan exactamente igual. En principio puede bajar
-# hasta −1, pero con este modelo casi siempre sale entre 0,3 y 1.
+# mismo sitio, como dos flechas. Vale 1 si apuntan exactamente igual y, en principio, puede bajar hasta −1.
 #
 # Estos números no son porcentajes: dos frases sin ninguna relación dan ya bastante más de 0, y dos frases
 # que dicen casi lo mismo pueden quedarse lejos de 1. Por eso un número suelto dice poco: el buscador no mira
@@ -895,7 +891,8 @@ dibujar_mapa(fragmentos, vectores, PREGUNTA_MAPA, "Fragmentos según bge-m3 (la 
 #
 # *En la teoría, apartado 2: "El índice" y "Buscar es encontrar los vecinos más cercanos".*
 #
-# El índice es una tabla: para cada fragmento, su texto, su vector y su ficha. Buscar es convertir la
+# El índice es una tabla: para cada fragmento, su texto, su vector y su ficha (de qué asignatura, curso y tipo
+# de material es; lo que se suele llamar *metadatos*). Buscar es convertir la
 # pregunta en vector con el mismo modelo, compararla con todos los fragmentos y quedarse con los *k* más parecidos.
 
 # %%
@@ -943,7 +940,7 @@ mostrar(buscar_por_significado(PREGUNTA, indice, K))
 #   y encuentra los más cercanos casi siempre (búsqueda *aproximada*).
 # - Filtra por los campos de la ficha mientras busca.
 #
-# Usamos **ChromaDB**, una de las más sencillas, y en memoria, para no dejar ficheros en el Colab. Hay muchas
+# Usamos **ChromaDB**, una de las más sencillas, en memoria, para no dejar ficheros en el Colab. Hay muchas
 # otras:
 #
 # | Herramienta | Qué es |
@@ -1006,12 +1003,12 @@ mostrar(buscar_en_coleccion(coleccion, PREGUNTA_CHROMA, K_CHROMA))
 # y por significado".*
 #
 # **BM25** busca coincidencias de palabras: puntúa más los fragmentos que contienen las palabras de la
-# pregunta, sobre todo las palabras raras (como "PEC") y en textos cortos. Antes de contar, se pasa todo a
+# pregunta, sobre todo si son palabras raras (como "PEC") y si el fragmento es corto. Antes de contar, se pasa todo a
 # minúsculas, se quitan las tildes y se descartan las palabras vacías ("de", "la", "que"…). Solo salen los
 # fragmentos que comparten alguna palabra con la pregunta, así que a veces salen menos de *k*.
 #
-# BM25 busca en el texto para buscar de la sección 3, con su línea de contexto y las siglas explicadas,
-# aunque la tabla enseña el original. Por eso un fragmento puede salir por una palabra que no ves, como
+# BM25 trabaja con el texto para buscar de la sección 3 (con su línea de contexto y las siglas explicadas),
+# aunque la tabla enseñe el original. Por eso un fragmento puede salir por una palabra que no ves, como
 # "Inferencia" o "Guía".
 
 # %%
@@ -1051,14 +1048,14 @@ mostrar(buscar_por_palabras(PREGUNTA_BM25, fragmentos, bm25, K_BM25))
 # ### Juntar las dos listas: RRF
 #
 # Cada buscador devuelve su lista ordenada, pero sus puntuaciones no se pueden sumar: BM25 da números como
-# 7,3 y el coseno, números como 0,62. Están en escalas distintas. La **fusión por puestos** (*Reciprocal Rank
+# 7,3 y el coseno, números como 0,62. La **fusión por puestos** (*Reciprocal Rank
 # Fusion*, RRF) no mira las puntuaciones, solo el puesto: da a cada fragmento 1/(60 + puesto) por cada lista
 # en la que sale, y lo suma.
 #
 # - Un fragmento que sale 2.º por palabras y 2.º por significado suma 1/62 + 1/62 ≈ 0,032.
 # - Uno que sale 1.º por palabras pero muy abajo por significado (puesto 40) suma 1/61 + 1/100 ≈ 0,026.
 #
-# Gana el primero, aunque no sea el primero de ninguna lista: sale bien en las dos. El 60 suaviza la
+# Gana el fragmento del primer ejemplo, aunque no encabece ninguna lista: sale bien en las dos. El 60 suaviza la
 # diferencia entre los primeros puestos: sin él, el 1.º valdría el doble que el 2.º y el triple que el 3.º.
 
 # %%
@@ -1118,7 +1115,7 @@ print("Pregunta:", PREGUNTA_RRF)
 mostrar(tabla_de_puestos(PREGUNTA_RRF))
 
 # %% [markdown]
-# ## 8. Metadatos: la guía del curso pasado
+# ## 8. Filtrar por la ficha: la guía del curso pasado
 #
 # *En la teoría, apartado 3 (decisión 4): "La guía del curso pasado" y "Filtramos por curso académico".*
 #
@@ -1127,8 +1124,8 @@ mostrar(tabla_de_puestos(PREGUNTA_RRF))
 # eran otro día. Buscamos sin filtro y con filtro por curso.
 #
 # Aquí el curso lo eliges tú; en un asistente real, el filtro lo pondría el sistema (el curso actual). El
-# filtro solo lo aplicamos a la búsqueda por significado. La sección 9 vuelve al índice de la sección 7, que
-# solo tiene los materiales de este curso.
+# filtro solo lo aplicamos a la búsqueda por significado. La sección 9 vuelve a la búsqueda híbrida de la
+# sección 7, sin la guía del curso pasado.
 
 # %%
 fragmentos_curso_pasado = trocear_guia_por_bloques(guia_curso_pasado)
@@ -1252,14 +1249,13 @@ print("=== CON RAG ===")
 respuesta, recuperados = responder_con_rag(PREGUNTA_SIN_Y_CON_RAG, PROMPT_ASISTENTE, K_RAG)
 print(respuesta)
 print()
-print("Fragmentos usados:", [f["id"] for f in recuperados])
+print("Fragmentos que recibe el modelo:", [f["id"] for f in recuperados])
 
 # %% [markdown]
 # ### El prompt de sistema también es diseño
 #
 # Con los mismos fragmentos, comparamos un prompt mínimo ("Responde a la pregunta usando los fragmentos")
-# con el del asistente, que dice quién es, en qué idioma responder, cómo citar, qué hacer si no encuentra la
-# respuesta y qué hacer con las palabras ambiguas.
+# con el del asistente, que has visto completo arriba.
 #
 # El prompt tiene que servir para todas las preguntas: es fácil retocarlo hasta que una salga perfecta y
 # empeorar otras sin darse cuenta. Por eso cada cambio se prueba con varias preguntas, no con una.
@@ -1322,11 +1318,11 @@ MI_PREGUNTA_RAG = "¿Puedo hacer la PEC en Excel?"  #@param {type:"string"}
 PROMPT_ELEGIDO = "asistente"  #@param ["básico", "asistente", "el mío"]
 MI_PROMPT = "Eres un tutor paciente. Responde en castellano con pistas, sin dar la solución completa."  #@param {type:"string"}
 
-PROMPTS["el mío"] = MI_PROMPT
-respuesta, recuperados = responder_con_rag(MI_PREGUNTA_RAG, PROMPTS[PROMPT_ELEGIDO], K_RAG)
+prompts_para_elegir = {"básico": PROMPT_BASICO, "asistente": PROMPT_ASISTENTE, "el mío": MI_PROMPT}
+respuesta, recuperados = responder_con_rag(MI_PREGUNTA_RAG, prompts_para_elegir[PROMPT_ELEGIDO], K_RAG)
 print(respuesta)
 print()
-print("Fragmentos usados:", [f["id"] for f in recuperados])
+print("Fragmentos que recibe el modelo:", [f["id"] for f in recuperados])
 
 # %% [markdown]
 # ## 10. Evaluar la recuperación
@@ -1338,7 +1334,7 @@ print("Fragmentos usados:", [f["id"] for f in recuperados])
 # pasajes y no los fragmentos, la misma batería sirve aunque cambiemos la forma de trocear. Para cada
 # buscador medimos:
 # - **Exhaustividad (recall@k)**: qué parte de esos pasajes aparece en los *k* primeros fragmentos.
-# - **Posición (MRR)**: 1 si el primer fragmento útil sale el primero, 1/2 si sale el segundo, 1/3 si sale el
+# - **Posición (MRR@k)**: 1 si el primer fragmento útil sale el primero, 1/2 si sale el segundo, 1/3 si sale el
 #   tercero…, y 0 si no sale ninguno entre los *k* primeros. Después, la media de todas las preguntas.
 #
 # Aquí *k* empieza en 3, uno menos que en el resto del notebook. Prueba con otros valores: con *k* más grande,
@@ -1405,7 +1401,7 @@ print(len(preguntas_evaluables(fragmentos)), "preguntas con respuesta en los mat
 filas = []
 for nombre, buscador in buscadores.items():
     recall, mrr = evaluar(buscador, K_EVALUACION, fragmentos)
-    filas.append({"buscador": nombre, f"recall@{K_EVALUACION}": recall, "MRR": mrr})
+    filas.append({"buscador": nombre, f"recall@{K_EVALUACION}": recall, f"MRR@{K_EVALUACION}": mrr})
 mostrar(pd.DataFrame(filas))
 
 # %% [markdown]

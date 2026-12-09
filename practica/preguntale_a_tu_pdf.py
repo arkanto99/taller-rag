@@ -26,11 +26,11 @@
 # |---|---|
 # | Leer los materiales (sección 2) | `pypdf` lee el PDF; cada página es un `Document` |
 # | Trocear (sección 3) | `RecursiveCharacterTextSplitter` |
-# | Texto para buscar con su línea de contexto (sección 3) | No lo usamos aquí |
+# | Texto para buscar con su línea de contexto (sección 3) | No se usa |
 # | Embeddings con bge-m3 (sección 4) | `HuggingFaceEmbeddings`, con el mismo modelo |
 # | El índice (sección 5) y ChromaDB (sección 6) | `Chroma` |
 # | Buscar los *k* más parecidos (sección 5) | `buscador.invoke(pregunta)` |
-# | Búsqueda híbrida (sección 7) | No la usamos aquí: buscamos solo por significado |
+# | Búsqueda híbrida (sección 7) | No se usa: solo por significado |
 # | El mensaje con los fragmentos y el modelo (sección 9) | Igual, pero la procedencia es solo la página y el prompt es más corto |
 
 # %% [markdown]
@@ -122,7 +122,8 @@ print("Modelo de lenguaje:", MODELO)
 # %% [markdown]
 # ## 1. El documento
 #
-# Deja la dirección de la guía o, si prefieres usar un PDF tuyo, marca la casilla y súbelo cuando te lo pida.
+# Deja la dirección de la guía o, si prefieres usar un PDF tuyo, marca la casilla y súbelo cuando se abra la
+# ventana. El deslizador limita las páginas que se leen, para que un PDF largo no tarde demasiado.
 #
 # Si usas un PDF propio, recuerda que en Colab va a un ordenador de Google y que, sin GPU, sus fragmentos se
 # envían además a Gemini. No subas nada confidencial.
@@ -135,6 +136,8 @@ MAXIMO_DE_PAGINAS = 40  #@param {type:"slider", min:5, max:200, step:5}
 if SUBIR_MI_PDF:
     from google.colab import files
     subido = files.upload()  # abre una ventana para elegir el fichero
+    if not subido:
+        raise RuntimeError("No has elegido ningún fichero. Vuelve a ejecutar la celda y elige el PDF.")
     FICHERO_PDF = list(subido)[0]
 else:
     FICHERO_PDF = "documento.pdf"
@@ -152,7 +155,7 @@ print("Documento:", FICHERO_PDF, "·", round(os.path.getsize(FICHERO_PDF) / 1024
 # %% [markdown]
 # ## 2. Leer el PDF
 #
-# Sacamos el texto de cada página. En LangChain, cada trozo de texto con su ficha es un `Document`: el texto
+# Sacamos el texto de cada página. En LangChain, cada texto con su ficha es un `Document`: el texto
 # va en `page_content` y la ficha en `metadata`. Aquí la ficha dice de qué fichero y de qué página sale,
 # para poder citarlo después.
 #
@@ -178,7 +181,7 @@ if total_de_palabras == 0:
 
 # %%
 PAGINA_A_VER = 11  #@param {type:"integer"}
-PAGINA_A_VER = min(PAGINA_A_VER, len(paginas))  # por si el PDF tiene menos páginas
+PAGINA_A_VER = max(1, min(PAGINA_A_VER, len(paginas)))  # que no se salga del PDF
 print(paginas[PAGINA_A_VER - 1].page_content)
 
 # %% [markdown]
@@ -198,19 +201,22 @@ def lineas_repetidas(paginas):
     return [linea for linea, veces in cuantas_paginas.items() if veces > len(paginas) / 2 and linea.strip()]
 
 
+# Partimos siempre del texto tal como se leyó: así, si desmarcas la casilla y repites la celda, vuelve entero
+paginas_limpias = [Document(page_content=p.page_content, metadata=p.metadata) for p in paginas]
+
 if QUITAR_LINEAS_REPETIDAS and len(paginas) < 4:
     print("El PDF tiene muy pocas páginas para saber qué es cabecera o pie: no quitamos nada.")
 elif QUITAR_LINEAS_REPETIDAS:
     repetidas = lineas_repetidas(paginas)
     print("Quitamos estas líneas:", repetidas)
-    for pagina in paginas:
+    for pagina in paginas_limpias:
         lineas = [l for l in pagina.page_content.splitlines() if l not in repetidas]
         pagina.page_content = "\n".join(lineas)
 
 # %% [markdown]
 # ## 3. Trocear e indexar
 #
-# `RecursiveCharacterTextSplitter` corta el texto en trozos de un tamaño máximo, en caracteres y no en
+# `RecursiveCharacterTextSplitter` corta el texto en fragmentos de un tamaño máximo, en caracteres y no en
 # palabras: 800 caracteres son unas 130 palabras. Intenta cortar primero por párrafos, después por líneas y,
 # si no hay más remedio, por palabras. Cada página se trocea por separado y cada fragmento conserva la ficha
 # de su página. Por eso, una tabla que pasa de una página a la siguiente queda partida.
@@ -227,8 +233,12 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 CARACTERES_POR_FRAGMENTO = 800  #@param {type:"slider", min:200, max:2000, step:100}
 SOLAPE = 100  #@param {type:"slider", min:0, max:400, step:50}
 
+if SOLAPE >= CARACTERES_POR_FRAGMENTO:
+    SOLAPE = CARACTERES_POR_FRAGMENTO // 2
+    print(f"AVISO: el solape tiene que ser menor que el tamaño del fragmento. Uso un solape de {SOLAPE} caracteres.")
+
 troceador = RecursiveCharacterTextSplitter(chunk_size=CARACTERES_POR_FRAGMENTO, chunk_overlap=SOLAPE)
-fragmentos = troceador.split_documents(paginas)
+fragmentos = troceador.split_documents(paginas_limpias)
 print(len(fragmentos), "fragmentos")
 
 inicio = time.time()
@@ -248,7 +258,6 @@ print(f"Índice listo en {time.time() - inicio:.0f} s")
 
 # %%
 K = 4  #@param {type:"slider", min:1, max:10, step:1}
-buscador = indice.as_retriever(search_kwargs={"k": K})
 
 PROMPT_DE_SISTEMA = """Eres un asistente que responde preguntas sobre un documento.
 Normas:
@@ -260,6 +269,8 @@ Normas:
 
 def responder(pregunta):
     """Busca los fragmentos y pregunta al modelo. Devuelve la respuesta y los fragmentos usados."""
+    # El buscador se crea en cada pregunta: así sigue funcionando aunque vuelvas a ejecutar la sección 3
+    buscador = indice.as_retriever(search_kwargs={"k": K})
     recuperados = buscador.invoke(pregunta)
     lineas = ["Fragmentos:"]
     for numero, fragmento in enumerate(recuperados, start=1):
@@ -296,7 +307,7 @@ PREGUNTA = "¿Es obligatoria la PEC y cuánto cuenta en la nota final?"  #@param
 mostrar_respuesta(PREGUNTA)
 
 # %% [markdown]
-# Compara con la respuesta del primer notebook: en la guía real, la PEC es voluntaria salvo que elijas la
+# En la guía real, la PEC es voluntaria salvo que elijas la
 # evaluación continua, cuenta como máximo un 20 % y solo se suma si sacas al menos un 4 en el examen.
 # ¿Recoge la respuesta todos esos matices?
 #
@@ -330,7 +341,8 @@ mostrar_respuesta(MI_PREGUNTA)
 # verdad en el PDF? Mira las fuentes. ¿Se contradice el propio documento? Un RAG repite lo que dicen los
 # documentos, también sus errores.
 #
-# LangChain ahorra código, pero decide por nosotros dónde cortar o qué ficha guardar.
+# LangChain ahorra código, pero corta por caracteres sin saber qué es un bloque de la guía, y la única
+# procedencia que guarda es la página.
 
 # %% [markdown]
 # ## 7. Una ventana para preguntar
