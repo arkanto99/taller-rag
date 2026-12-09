@@ -9,7 +9,7 @@
 # Se convierte con:        python convertir_a_notebook.py   (genera también notebooks/datos.zip)
 #
 # Estado: secciones 0 a 10, con los cambios de la primera revisión en Colab. Falta la 11.
-# Necesita Ollama en marcha con el modelo: ollama pull qwen3:4b-instruct-2507-q4_K_M
+# Fuera de Colab necesita Ollama en marcha con el modelo: ollama pull qwen3:4b-instruct-2507-q4_K_M
 # ---
 
 # %% [markdown]
@@ -199,12 +199,10 @@ print("Listo. Documentos en:", os.path.abspath(CARPETA_DATOS))
 #   máquina. En tu ordenador o en un servidor de la UNED, las preguntas y los documentos no salen de casa; en
 #   Colab, en cambio, la máquina es de Google aunque el modelo sea abierto.
 #
-# Elegir uno u otro depende de qué pese más: la privacidad, el coste o la velocidad.
-#
 # La **temperatura** controla cuánto azar hay al elegir cada palabra de la respuesta. Con Ollama la ponemos a
 # 0: el modelo elige siempre la palabra más probable, así que las respuestas casi no cambian de una vez a
-# otra. Casi: pequeñas diferencias de cálculo en la GPU pueden cambiar alguna palabra y, a partir de ahí, el
-# resto de la respuesta. Con Gemini en Colab no se puede elegir la temperatura.
+# otra. Casi: pequeñas diferencias de cálculo pueden cambiar alguna palabra y, a partir de ahí, el resto de la
+# respuesta. Con Gemini en Colab no se puede elegir la temperatura.
 
 # %%
 if USAR_OLLAMA:
@@ -248,11 +246,11 @@ print(preguntar_al_modelo([{"role": "user", "content": MI_PREGUNTA}]))
 # es una plantilla de campos".*
 #
 # Nuestro asistente tiene tres tipos de materiales:
-# - la guía de estudio de este curso (2026/27) y la del curso pasado (2025/26). Son *ficticias*, pero siguen
+# - La guía de estudio de este curso (2026/27) y la del curso pasado (2025/26). Son *ficticias*, pero siguen
 #   la plantilla de las guías de la UNED.
-# - la transcripción automática de una tutoría grabada, también ficticia.
-# - los apuntes de la asignatura, que son reales: los apuntes de *Inferencia Estadística* de la Universidad
-#   de Granada (Herrera Poyatos et al.), escritos en LaTeX y publicados con licencia CC BY 4.0.
+# - La transcripción automática de una tutoría grabada, también ficticia.
+# - Los apuntes de la asignatura, que son reales: los de la Universidad de Granada (Herrera Poyatos et al.),
+#   escritos en LaTeX y publicados con licencia CC BY 4.0.
 
 # %%
 #@title Funciones para leer los documentos
@@ -340,10 +338,12 @@ def buscar_bloque(guia, id_bloque):
 
 
 prueba_presencial = buscar_bloque(guia, "presencial")
-print("SIN ESTRUCTURA:\n", bloque_como_texto_plano(prueba_presencial)[-330:], "\n")
+# Enseñamos solo los cuatro campos de antes de los comentarios, que es donde están los vacíos
+plano = bloque_como_texto_plano(prueba_presencial)
+print("SIN ESTRUCTURA:\n", plano[plano.find("% del examen"):plano.find("Comentarios")], "\n")
 campos = bloque_campo_a_campo(prueba_presencial).split(" · ")
-print("CAMPO A CAMPO (los cuatro últimos campos, uno por línea):")
-print("\n".join(campos[-4:]))
+print("CAMPO A CAMPO (los mismos campos, uno por línea):")
+print("\n".join(campos[-5:-1]))
 
 # %% [markdown]
 # ### Los apuntes están en LaTeX
@@ -392,7 +392,7 @@ print("LIMPIO:\n", limpiar_latex(ejemplo))
 # %% [markdown]
 # ### Normalizar para buscar
 #
-# Cada material dice lo mismo de forma distinta. La tutoría es una transcripción automática: donde la tutora
+# Una misma cosa aparece escrita de varias formas. La tutoría es una transcripción automática: donde la tutora
 # dijo "PEC", la máquina escribió "pe ce". Los apuntes dicen "error de tipo 1" y un estudiante preguntará por
 # el "error de tipo I". Por eso guardamos dos versiones de cada texto: la original, para mostrarla y citarla
 # al devolver la respuesta, y otra normalizada, que solo se usa para buscar. En la normalizada, además, si
@@ -522,8 +522,9 @@ def trozo_con_solapes_en_color(texto, solape, numero, total):
 
 
 trozos = trocear_tamano_fijo(guia, PALABRAS_POR_FRAGMENTO, SOLAPE)
-print(len(trozos), "fragmentos. Los que tienen algo del bloque de la PEC.")
-print("Cada color marca las palabras que comparten dos fragmentos seguidos:")
+print(len(trozos), "fragmentos; aquí, los que tienen algo del bloque de la PEC.")
+if SOLAPE > 0:
+    print("Cada color marca las palabras que comparten dos fragmentos seguidos:")
 
 columnas = []
 for numero, trozo in enumerate(trozos):
@@ -537,9 +538,9 @@ mostrar_en_columnas(columnas)
 # ### Troceamos por estructura
 #
 # En lugar de cortar cada N palabras, cortamos donde el propio material dice que acaba una unidad:
-# - la guía, por bloques (la PEC, la prueba presencial, la nota final…).
-# - los apuntes, por apartados del LaTeX. Si un apartado es muy largo, se parte por párrafos.
-# - la tutoría no tiene apartados: la cortamos en tramos de unos minutos. Es un tamaño fijo, pero medido en
+# - La guía, por bloques (la PEC, la prueba presencial, la nota final…).
+# - Los apuntes, por apartados del LaTeX. Si un apartado es muy largo, se parte por párrafos.
+# - La tutoría no tiene apartados: la cortamos en tramos de unos minutos. Es un tamaño fijo, pero medido en
 #   tiempo, y nunca parte una intervención por la mitad.
 #
 # Así cada fragmento se entiende por sí solo, pero hay que programar un troceado distinto para cada tipo de
@@ -700,11 +701,10 @@ mostrar_en_columnas([columna(f["id"], f["texto"]) for f in [ejemplo_guia, ejempl
 # %% [markdown]
 # ### Un texto para citar y otro para buscar
 #
-# Cada fragmento guarda dos versiones:
-# - el **texto original**, que es el que se cita y se enseña a quien pregunta.
-# - el **texto para buscar**: normalizado ("pe ce" → "PEC") y, si `CONTEXTUALIZAR` está activado, con una
-#   línea delante que dice de dónde sale. Así "cuenta un treinta por ciento" deja de estar huérfano: se sabe que
-#   es de *Inferencia estadística*, de una tutoría y de qué minuto.
+# Como vimos en la sección 2, cada fragmento guarda el texto original, que es el que se cita, y otro
+# normalizado para buscar. A este segundo le añadimos ahora, si `CONTEXTUALIZAR` está activado, una línea
+# delante que dice de dónde sale. Así "cuenta un treinta por ciento" deja de estar huérfano: se sabe que es
+# de *Inferencia estadística*, de una tutoría y de qué minuto.
 #
 # Activa y desactiva `CONTEXTUALIZAR` y vuelve a ejecutar la celda: mira cómo empieza el texto para buscar.
 
@@ -732,7 +732,7 @@ mostrar(pd.DataFrame({"id": [f["id"] for f in fragmentos],
 # *En la teoría, apartado 2: "Un texto se convierte en una lista de números", "Lo parecido queda cerca" y
 # "Qué cuenta como parecido".*
 #
-# Cargamos un modelo de embeddings multilingüe, **bge-m3**, el mismo que se citaba en la teoría.
+# Cargamos un modelo de embeddings multilingüe, **bge-m3**, el que vimos en la teoría.
 # La primera vez hay que descargarlo (unos 2 GB): tarda dos o tres minutos.
 
 # %%
@@ -756,13 +756,12 @@ print(np.round(vector_pec[:8], 2))
 # ### ¿Cuánto se parecen dos textos?
 #
 # Para comparar dos vectores se usa la **similitud del coseno**: mide si los dos vectores "apuntan" hacia el
-# mismo sitio, como dos flechas en un mapa. Vale 1 si apuntan exactamente igual. En teoría puede bajar
+# mismo sitio, como dos flechas en un mapa. Vale 1 si apuntan exactamente igual. En principio puede bajar
 # hasta −1, pero con este modelo casi siempre sale entre 0,3 y 1.
 #
 # Estos números no son porcentajes: dos frases sin ninguna relación dan ya bastante más de 0, y dos frases
-# que dicen casi lo mismo pueden quedarse lejos de 1. Por eso un número suelto dice poco. Lo que sirve es
-# comparar: ante una pregunta, qué texto se parece más y cuál menos. Es lo que hace el buscador: ordena los
-# fragmentos de más a menos parecido y se queda con los primeros.
+# que dicen casi lo mismo pueden quedarse lejos de 1. Por eso un número suelto dice poco: el buscador no mira
+# el valor, sino el orden. Ordena los fragmentos de más a menos parecido y se queda con los primeros.
 #
 # En la tercera pareja, "test" significa cosas distintas (examen tipo test y test de hipótesis): mira si el
 # modelo se deja engañar por la palabra.
@@ -796,12 +795,11 @@ print(f"{similitud(MI_FRASE_1, MI_FRASE_2):.2f}   {MI_FRASE_1}  ↔  {MI_FRASE_2
 # ### Los vectores de todos los fragmentos
 #
 # Para poder buscar necesitamos el vector de cada fragmento. Es el cálculo más lento del notebook: en un Colab
-# sin GPU pasa de diez minutos. Por eso los traemos calculados de antemano con el mismo modelo. Si falta
+# sin GPU tarda varios minutos. Por eso los traemos calculados de antemano con el mismo modelo. Si falta
 # alguno, se calcula en el momento.
 #
 # A partir de aquí, el índice se construye siempre con los mismos valores (tramos de dos minutos, apartados
 # de hasta 350 palabras y con la línea de contexto), aunque hayas movido los deslizadores de la sección 3.
-# Así los resultados de las secciones siguientes no dependen de lo que hayas probado antes.
 
 # %%
 # Los fragmentos del índice, con los valores de referencia
@@ -831,7 +829,7 @@ print(len(vectores), "fragmentos, cada uno con un vector de", vectores.shape[1],
 # %% [markdown]
 # ### Un mapa de los fragmentos
 #
-# Para dibujar los vectores en un papel, reducimos sus 1024 números a solo 2. El mapa es como una sombra: dos
+# Para dibujar los vectores en un plano, reducimos sus 1024 números a solo 2. El mapa es como una sombra: dos
 # puntos que salen juntos en el dibujo pueden no estar tan cerca de verdad, y los ejes no significan nada
 # concreto. El buscador no usa este dibujo, sino los 1024 números. Aun así, sirve para ver qué materiales
 # quedan cerca de la pregunta (la estrella).
@@ -898,8 +896,7 @@ dibujar_mapa(fragmentos, vectores, PREGUNTA_MAPA, "Fragmentos según bge-m3 (la 
 # *En la teoría, apartado 2: "El índice" y "Buscar es encontrar los vecinos más cercanos".*
 #
 # El índice es una tabla: para cada fragmento, su texto, su vector y su ficha. Buscar es convertir la
-# pregunta en vector con el mismo modelo, compararla con todos los fragmentos y quedarse con los *k* fragmentos más
-# parecidos.
+# pregunta en vector con el mismo modelo, compararla con todos los fragmentos y quedarse con los *k* más parecidos.
 
 # %%
 indice = pd.DataFrame({
@@ -935,20 +932,19 @@ mostrar(buscar_por_significado(PREGUNTA, indice, K))
 # *En la teoría solo la nombramos; aquí la vemos con calma.*
 #
 # Nuestra tabla funciona, pero tiene límites:
-# - vive en la memoria: si se cierra el notebook, se pierde. Aquí los vectores vienen calculados de un
+# - Vive en la memoria: si se cierra el notebook, se pierde. Aquí los vectores vienen calculados de un
 #   fichero, pero en un sistema real habría que guardarlo todo en algún sitio.
-# - para buscar compara la pregunta con todos los fragmentos, uno a uno: con 100 da igual, con 10 millones no.
-# - filtrar por la ficha ("solo el curso 2026/27") o actualizar un documento hay que programarlo a mano.
+# - Para buscar compara la pregunta con todos los fragmentos, uno a uno: con 100 da igual, con 10 millones no.
+# - Filtrar por la ficha ("solo el curso 2026/27") o actualizar un documento hay que programarlo a mano.
 #
 # Una **base de datos vectorial** guarda lo mismo que nuestra tabla (texto, vector y ficha), pero:
-# - puede guardarlo en disco, y se puede actualizar: añadir la guía nueva, borrar la vieja.
-# - busca rápido entre millones de vectores: en lugar de comparar con todos, sigue "atajos" entre vecinos
+# - Puede guardarlo en disco, y se puede actualizar: añadir la guía nueva, borrar la vieja.
+# - Busca rápido entre millones de vectores: en lugar de comparar con todos, sigue "atajos" entre vecinos
 #   y encuentra los más cercanos casi siempre (búsqueda *aproximada*).
-# - filtra por los campos de la ficha mientras busca.
+# - Filtra por los campos de la ficha mientras busca.
 #
-# Aquí la usamos en memoria, para no dejar ficheros en el Colab; con una línea distinta se guardaría en disco.
-#
-# Usamos **ChromaDB**, una de las más sencillas. Hay muchas otras:
+# Usamos **ChromaDB**, una de las más sencillas, y en memoria, para no dejar ficheros en el Colab. Hay muchas
+# otras:
 #
 # | Herramienta | Qué es |
 # |---|---|
@@ -999,9 +995,9 @@ K_CHROMA = 4  #@param {type:"slider", min:1, max:10, step:1}
 mostrar(buscar_en_coleccion(coleccion, PREGUNTA_CHROMA, K_CHROMA))
 
 # %% [markdown]
-# Con la misma pregunta y el mismo *k* que en la sección 5, salen los mismos fragmentos y en el mismo orden
-# que en nuestra búsqueda a mano; la similitud puede cambiar en el tercer decimal. Con solo un centenar de
-# fragmentos, la búsqueda aproximada acierta siempre. Con millones, alguna vez podría saltarse un vecino.
+# Compara con la tabla de la sección 5, que tiene la misma pregunta y el mismo *k*: ¿salen los mismos
+# fragmentos y en el mismo orden? Con un centenar de fragmentos, la búsqueda aproximada no suele fallar; con
+# millones, alguna vez se salta un vecino.
 
 # %% [markdown]
 # ## 7. Por palabras, por significado o las dos
@@ -1013,6 +1009,10 @@ mostrar(buscar_en_coleccion(coleccion, PREGUNTA_CHROMA, K_CHROMA))
 # pregunta, sobre todo las palabras raras (como "PEC") y en textos cortos. Antes de contar, se pasa todo a
 # minúsculas, se quitan las tildes y se descartan las palabras vacías ("de", "la", "que"…). Solo salen los
 # fragmentos que comparten alguna palabra con la pregunta, así que a veces salen menos de *k*.
+#
+# BM25 busca en el texto para buscar de la sección 3, con su línea de contexto y las siglas explicadas,
+# aunque la tabla enseña el original. Por eso un fragmento puede salir por una palabra que no ves, como
+# "Inferencia" o "Guía".
 
 # %%
 from rank_bm25 import BM25Okapi
@@ -1055,11 +1055,11 @@ mostrar(buscar_por_palabras(PREGUNTA_BM25, fragmentos, bm25, K_BM25))
 # Fusion*, RRF) no mira las puntuaciones, solo el puesto: da a cada fragmento 1/(60 + puesto) por cada lista
 # en la que sale, y lo suma.
 #
-# - un fragmento que sale 2.º por palabras y 2.º por significado suma 1/62 + 1/62 ≈ 0,032.
-# - uno que sale 1.º por palabras pero muy abajo por significado (puesto 40) suma 1/61 + 1/100 ≈ 0,026.
+# - Un fragmento que sale 2.º por palabras y 2.º por significado suma 1/62 + 1/62 ≈ 0,032.
+# - Uno que sale 1.º por palabras pero muy abajo por significado (puesto 40) suma 1/61 + 1/100 ≈ 0,026.
 #
 # Gana el primero, aunque no sea el primero de ninguna lista: sale bien en las dos. El 60 suaviza la
-# diferencia entre los primeros puestos: sin él, el primero de cada lista se llevaría casi todos los puntos.
+# diferencia entre los primeros puestos: sin él, el 1.º valdría el doble que el 2.º y el triple que el 3.º.
 
 # %%
 #@title Funciones de la búsqueda híbrida
@@ -1072,10 +1072,10 @@ def fusionar_rrf(listas_de_ids, constante=60):
     return sorted(puntos, key=puntos.get, reverse=True)
 
 
-def buscar_hibrido(pregunta, k, candidatos=20):
-    """La búsqueda que usaremos a partir de ahora: los k primeros de la fusión."""
-    por_palabras = list(buscar_por_palabras(pregunta, fragmentos, bm25, candidatos)["id"])
-    por_significado = list(buscar_por_significado(pregunta, indice, candidatos)["id"])
+def buscar_hibrido(pregunta, k):
+    """La búsqueda que usaremos a partir de ahora: fusiona las dos listas enteras y se queda con los k primeros."""
+    por_palabras = list(buscar_por_palabras(pregunta, fragmentos, bm25, len(fragmentos))["id"])
+    por_significado = list(buscar_por_significado(pregunta, indice, len(fragmentos))["id"])
     return fusionar_rrf([por_palabras, por_significado])[:k]
 
 
@@ -1107,23 +1107,24 @@ def tabla_de_puestos(pregunta, n=6):
     return pd.DataFrame(filas)
 
 # %% [markdown]
-# Elige una consulta (o escribe la tuya) y mira en qué puesto sale cada fragmento con cada buscador.
+# Elige una pregunta (o escribe la tuya) y mira en qué puesto sale cada fragmento con cada buscador.
 # Busca los que salen arriba en una lista y muy abajo en la otra: ahí uno de los dos buscadores ve algo
-# que el otro no. Un "—" por palabras significa que el fragmento no comparte ninguna palabra con la consulta.
+# que el otro no. Un "—" por palabras significa que el fragmento no comparte ninguna palabra con la pregunta.
 
 # %%
-CONSULTA = "¿Cuánto cuenta el trabajo?"  #@param ["¿Es obligatoria la PEC y cuánto cuenta en la nota final?", "PEC", "¿Cuánto cuenta el trabajo?", "¿El examen es tipo test?", "¿Qué es un error de tipo I?"] {allow-input: true}
+PREGUNTA_RRF = "¿Cuánto cuenta el trabajo?"  #@param ["¿Es obligatoria la PEC y cuánto cuenta en la nota final?", "PEC", "¿Cuánto cuenta el trabajo?", "¿El examen es tipo test?", "¿Qué es un error de tipo I?"] {allow-input: true}
 
-print("Consulta:", CONSULTA)
-mostrar(tabla_de_puestos(CONSULTA))
+print("Pregunta:", PREGUNTA_RRF)
+mostrar(tabla_de_puestos(PREGUNTA_RRF))
 
 # %% [markdown]
 # ## 8. Metadatos: la guía del curso pasado
 #
 # *En la teoría, apartado 3 (decisión 4): "La guía del curso pasado" y "Filtramos por curso académico".*
 #
-# Creamos un índice nuevo, el **índice A**: lo mismo que hasta ahora más la guía de 2025/26. Tiene la misma
-# plantilla y casi el mismo texto, pero la PEC contaba un 20 %. Buscamos sin filtro y con filtro por curso.
+# Creamos un índice nuevo, el **índice A**: lo mismo que hasta ahora más la guía de 2025/26. La guía del
+# curso pasado tiene la misma plantilla y casi el mismo texto, pero la PEC contaba un 20 % y las tutorías
+# eran otro día. Buscamos sin filtro y con filtro por curso.
 #
 # Aquí el curso lo eliges tú; en un asistente real, el filtro lo pondría el sistema (el curso actual). El
 # filtro solo lo aplicamos a la búsqueda por significado. La sección 9 vuelve al índice de la sección 7, que
@@ -1172,12 +1173,13 @@ mostrar(buscar_en_coleccion(coleccion_b, PREGUNTA_B, K_B, filtro=filtro))
 # ## 9. Generar la respuesta
 #
 # *En la teoría, apartado 2: "Lo que recibe el modelo"; apartado 3 (decisión 6): "El prompt de sistema también
-# es diseño" y "Un modelo local que cite y aclare 'PEC'"; apartado 5: "Lo que no está en los materiales".*
+# es diseño" y "Un modelo local que cite y aclare PEC" (en el taller lo probamos con Gemini; la idea es la
+# misma); apartado 5: "Lo que no está en los materiales".*
 #
 # Ya sabemos encontrar los fragmentos. Falta el último paso: dárselos al modelo junto con la pregunta.
 # El modelo recibe dos mensajes:
-# - el **mensaje de sistema** (*system*): las instrucciones del asistente, siempre las mismas.
-# - el **mensaje del usuario** (*user*): los fragmentos recuperados y, después, la pregunta.
+# - El **mensaje de sistema** (*system*): las instrucciones del asistente, siempre las mismas.
+# - El **mensaje del usuario** (*user*): los fragmentos recuperados y, después, la pregunta.
 #
 # (Con Gemini en Colab no se pueden separar los dos mensajes: el de sistema va delante, en el mismo texto.)
 #
@@ -1255,25 +1257,28 @@ print("Fragmentos usados:", [f["id"] for f in recuperados])
 # %% [markdown]
 # ### El prompt de sistema también es diseño
 #
-# Con los mismos fragmentos, el prompt de sistema cambia mucho la respuesta. Comparamos un prompt mínimo
-# ("Responde a la pregunta usando los fragmentos") con el del asistente, que dice quién es, en qué idioma
-# responder, cómo citar, qué hacer si no encuentra la respuesta y qué hacer con las palabras ambiguas.
+# Con los mismos fragmentos, comparamos un prompt mínimo ("Responde a la pregunta usando los fragmentos")
+# con el del asistente, que dice quién es, en qué idioma responder, cómo citar, qué hacer si no encuentra la
+# respuesta y qué hacer con las palabras ambiguas.
 #
-# Una advertencia: el prompt tiene que servir para todas las preguntas. Es fácil retocarlo hasta que una
-# pregunta salga perfecta y, sin darse cuenta, empeorar otras. Por eso un cambio en el prompt se comprueba
-# con toda la batería de preguntas de referencia. En la sección 10 la usaremos para medir la búsqueda; las
-# respuestas habría que revisarlas o puntuarlas aparte, porque el prompt no cambia qué fragmentos se recuperan.
+# El prompt tiene que servir para todas las preguntas: es fácil retocarlo hasta que una salga perfecta y
+# empeorar otras sin darse cuenta. Por eso cada cambio se prueba con varias preguntas, no con una.
+#
+# Con Gemini, la respuesta puede cambiar cada vez que ejecutas la celda. Si una diferencia entre los dos
+# prompts te sorprende, vuelve a ejecutar: parte puede ser azar.
 
 # %%
 def comparar_prompts(preguntas, prompts, k):
-    """Responde cada pregunta con cada prompt y lo muestra todo seguido."""
+    """Responde cada pregunta con cada prompt y lo muestra todo seguido, con los fragmentos que recibe el modelo."""
     for pregunta in preguntas:
         print("#" * 100)
         print("PREGUNTA:", pregunta)
         for nombre, prompt in prompts.items():
-            respuesta, _ = responder_con_rag(pregunta, prompt, k)
+            respuesta, recuperados = responder_con_rag(pregunta, prompt, k)
             print(f"--- {nombre}:")
             print(respuesta)
+        # Los fragmentos son los mismos con los dos prompts: los enseñamos una vez
+        print("Fragmentos que recibe el modelo:", [f["id"] for f in recuperados])
         print()
 
 
@@ -1290,13 +1295,12 @@ comparar_prompts(PREGUNTAS_A_COMPARAR, PROMPTS, K_RAG)
 #
 # "PEC" tiene dos sentidos en estos materiales. La PEC de la guía es el trabajo práctico, obligatorio, que
 # cuenta un 30 %. Pero en el curso virtual también se llaman "PEC de autoevaluación" los cuestionarios de
-# cada tema, que son voluntarios y no cuentan. ¿Aclara alguno de los dos prompts la diferencia, aunque el
-# del asistente lo pide?
+# cada tema, que son voluntarios y no cuentan. ¿Aclara alguno la diferencia? El del asistente lo pide en la
+# norma 5.
 #
 # Cuando el asistente dice "No consta en los materiales" puede ser por dos motivos: que la respuesta no
 # esté en los documentos o que la búsqueda no haya encontrado el fragmento que la contiene. Para saberlo,
-# mira qué fragmentos ha recibido el modelo (lo hicimos al principio de esta sección): el modelo solo puede
-# usar lo que le llega.
+# mira la lista de fragmentos que sale debajo de cada pregunta: el modelo solo puede usar lo que le llega.
 
 # %% [markdown]
 # ### Lo que no está en los materiales
@@ -1333,8 +1337,8 @@ print("Fragmentos usados:", [f["id"] for f in recuperados])
 # la respuesta: un bloque de la guía, un minuto de la tutoría, un apartado de los apuntes. Como se anotan los
 # pasajes y no los fragmentos, la misma batería sirve aunque cambiemos la forma de trocear. Para cada
 # buscador medimos:
-# - **exhaustividad (recall@k)**: qué parte de esos pasajes aparece en los *k* primeros fragmentos.
-# - **posición (MRR)**: 1 si el primer fragmento útil sale el primero, 1/2 si sale el segundo, 1/3 si sale el
+# - **Exhaustividad (recall@k)**: qué parte de esos pasajes aparece en los *k* primeros fragmentos.
+# - **Posición (MRR)**: 1 si el primer fragmento útil sale el primero, 1/2 si sale el segundo, 1/3 si sale el
 #   tercero…, y 0 si no sale ninguno entre los *k* primeros. Después, la media de todas las preguntas.
 #
 # Aquí *k* empieza en 3, uno menos que en el resto del notebook. Prueba con otros valores: con *k* más grande,
@@ -1353,13 +1357,20 @@ def es_util(id_fragmento, fuentes, fragmentos_por_id):
     return False
 
 
+def preguntas_evaluables(fragmentos_usados):
+    """Las preguntas cuya respuesta está entera en estos fragmentos. Las demás no se pueden acertar:
+    por ejemplo, las del curso pasado, porque este índice solo tiene los materiales de 2026/27."""
+    unidades = set()
+    for f in fragmentos_usados:
+        unidades.update(f["unidades"])
+    return [p for p in PREGUNTAS_REFERENCIA if p["fuentes"] and set(p["fuentes"]) <= unidades]
+
+
 def evaluar(buscador, k, fragmentos_usados):
-    """Calcula recall@k y MRR sobre las preguntas del índice A que tienen respuesta en los materiales."""
+    """Calcula recall@k y MRR sobre las preguntas que se pueden responder con estos fragmentos."""
     fragmentos_por_id = {f["id"]: f for f in fragmentos_usados}
     recalls, rangos_reciprocos = [], []
-    for p in PREGUNTAS_REFERENCIA:
-        if p["indice"] != "A" or not p["fuentes"]:
-            continue
+    for p in preguntas_evaluables(fragmentos_usados):
         ids = buscador(p["pregunta"], k)
         encontradas = set()
         for id_ in ids:
@@ -1390,6 +1401,7 @@ buscadores = {
     "por significado (bge-m3)": ids_por_significado,
     "híbrido (RRF)": buscar_hibrido,
 }
+print(len(preguntas_evaluables(fragmentos)), "preguntas con respuesta en los materiales de este curso")
 filas = []
 for nombre, buscador in buscadores.items():
     recall, mrr = evaluar(buscador, K_EVALUACION, fragmentos)
@@ -1397,6 +1409,6 @@ for nombre, buscador in buscadores.items():
 mostrar(pd.DataFrame(filas))
 
 # %% [markdown]
-# Son 18 preguntas, escritas por quien conoce los documentos: una diferencia pequeña entre buscadores no es
-# concluyente. Lo útil es repetir la misma batería cada vez que se cambia algo (el troceado, el modelo de
-# embeddings, el buscador) y ver si mejora o empeora.
+# Son pocas preguntas, escritas por quien conoce los documentos: una diferencia pequeña entre buscadores no
+# es concluyente. Lo útil es repetir la misma batería cada vez que se cambia algo (el troceado, el modelo de
+# embeddings, el buscador) y comprobar si mejora o empeora.

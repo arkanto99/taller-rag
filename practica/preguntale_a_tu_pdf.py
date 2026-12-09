@@ -3,7 +3,7 @@
 # Segundo notebook del taller: un RAG sobre un PDF real, "al grano", con LangChain.
 #
 # Mismo formato que taller_rag.py (jupytext "percent"). Se ejecuta entero con:
-#   python preguntale_a_tu_pdf.py      (desde la carpeta practica/, con Ollama en marcha)
+#   python preguntale_a_tu_pdf.py      (desde la carpeta practica/; fuera de Colab necesita Ollama en marcha)
 #
 # Estado: PROTOTIPO para decidir si entra en la última media hora del taller.
 # Solo usa paquetes de LangChain mantenidos (langchain-community está cerrado desde mayo de 2026):
@@ -20,18 +20,18 @@
 # (curso 2026/27). Ojo: no es la guía del primer notebook. Aquella era ficticia y estaba simplificada para el
 # ejercicio; esta es la oficial, y algunos datos son distintos. También puedes subir tu propio PDF.
 #
-# Cada pieza de LangChain es algo que ya conoces:
+# Cada paso corresponde a una sección del primer notebook:
 #
-# | En el primer notebook | Aquí, con LangChain |
+# | En el primer notebook | Aquí |
 # |---|---|
 # | Leer los materiales (sección 2) | `pypdf` lee el PDF; cada página es un `Document` |
 # | Trocear (sección 3) | `RecursiveCharacterTextSplitter` |
 # | Texto para buscar con su línea de contexto (sección 3) | No lo usamos aquí |
 # | Embeddings con bge-m3 (sección 4) | `HuggingFaceEmbeddings`, con el mismo modelo |
-# | El índice en ChromaDB (secciones 5 y 6) | `Chroma` |
+# | El índice (sección 5) y ChromaDB (sección 6) | `Chroma` |
 # | Buscar los *k* más parecidos (sección 5) | `buscador.invoke(pregunta)` |
 # | Búsqueda híbrida (sección 7) | No la usamos aquí: buscamos solo por significado |
-# | El mensaje con los fragmentos y el modelo (sección 9) | Lo mismo que en el primer notebook |
+# | El mensaje con los fragmentos y el modelo (sección 9) | Igual, pero la procedencia es solo la página y el prompt es más corto |
 
 # %% [markdown]
 # ## 0. Preparación
@@ -123,10 +123,9 @@ print("Modelo de lenguaje:", MODELO)
 # ## 1. El documento
 #
 # Deja la dirección de la guía o, si prefieres usar un PDF tuyo, marca la casilla y súbelo cuando te lo pida.
-# Si la descarga de la guía falla, descárgala en tu ordenador, marca la casilla y súbela.
 #
-# Antes de subir un PDF propio, ten en cuenta que en Colab se sube a un ordenador de Google. Y sin GPU, como
-# en el taller, sus fragmentos se envían además a Gemini. No subas nada confidencial.
+# Si usas un PDF propio, recuerda que en Colab va a un ordenador de Google y que, sin GPU, sus fragmentos se
+# envían además a Gemini. No subas nada confidencial.
 
 # %%
 URL_DEL_PDF = "https://www.dykinson.com/wp-content/uploads/2026/07/61023104_2027.pdf"  #@param {type:"string"}
@@ -157,8 +156,8 @@ print("Documento:", FICHERO_PDF, "·", round(os.path.getsize(FICHERO_PDF) / 1024
 # va en `page_content` y la ficha en `metadata`. Aquí la ficha dice de qué fichero y de qué página sale,
 # para poder citarlo después.
 #
-# En la guía, la página 11 es la de la evaluación: una tabla de campos. ¿Qué pone al lado de "¿Hay PEC?"?
-# (Si usas tu propio PDF, cambia el número de página.)
+# En la guía, la página 11 es la de la evaluación: una tabla de campos. Busca el campo "¿Hay PEC?": ¿qué
+# valor tiene al lado? (Si usas tu propio PDF, cambia el número de página.)
 
 # %%
 from langchain_core.documents import Document
@@ -170,11 +169,16 @@ for numero, pagina in enumerate(lector.pages[:MAXIMO_DE_PAGINAS], start=1):
     texto = pagina.extract_text() or ""  # una página escaneada (una imagen) no tiene texto
     paginas.append(Document(page_content=texto, metadata={"fichero": FICHERO_PDF, "pagina": numero}))
 
+total_de_palabras = sum(len(p.page_content.split()) for p in paginas)
 print(len(lector.pages), "páginas en el PDF;", len(paginas), "leídas")
-print(sum(len(p.page_content.split()) for p in paginas), "palabras en total")
+print(total_de_palabras, "palabras en total")
+if total_de_palabras == 0:
+    raise RuntimeError("Este PDF no tiene texto: parece escaneado (fotos de las páginas). "
+                       "Haría falta reconocimiento óptico de caracteres (OCR). Prueba con otro PDF.")
 
 # %%
 PAGINA_A_VER = 11  #@param {type:"integer"}
+PAGINA_A_VER = min(PAGINA_A_VER, len(paginas))  # por si el PDF tiene menos páginas
 print(paginas[PAGINA_A_VER - 1].page_content)
 
 # %% [markdown]
@@ -194,7 +198,9 @@ def lineas_repetidas(paginas):
     return [linea for linea, veces in cuantas_paginas.items() if veces > len(paginas) / 2 and linea.strip()]
 
 
-if QUITAR_LINEAS_REPETIDAS:
+if QUITAR_LINEAS_REPETIDAS and len(paginas) < 4:
+    print("El PDF tiene muy pocas páginas para saber qué es cabecera o pie: no quitamos nada.")
+elif QUITAR_LINEAS_REPETIDAS:
     repetidas = lineas_repetidas(paginas)
     print("Quitamos estas líneas:", repetidas)
     for pagina in paginas:
@@ -210,8 +216,8 @@ if QUITAR_LINEAS_REPETIDAS:
 # de su página. Por eso, una tabla que pasa de una página a la siguiente queda partida.
 #
 # Después, cada fragmento se convierte en vector con bge-m3 y se guarda en Chroma. Antes hay que descargar
-# bge-m3 (unos 2 GB): cada notebook de Colab tiene su propia máquina, así que se descarga otra vez aunque ya
-# lo hicieras en el primero. Con un PDF largo y sin GPU, esta celda es la que más tarda.
+# bge-m3 (unos 2 GB, dos o tres minutos): cada notebook de Colab tiene su propia máquina, así que se descarga
+# otra vez aunque ya lo hicieras en el primero. Con un PDF largo y sin GPU, esta celda es la que más tarda.
 
 # %%
 from langchain_chroma import Chroma
@@ -228,8 +234,10 @@ print(len(fragmentos), "fragmentos")
 inicio = time.time()
 modelo_de_embeddings = HuggingFaceEmbeddings(model_name="BAAI/bge-m3",
                                              encode_kwargs={"normalize_embeddings": True})
-indice = Chroma.from_documents(fragmentos, modelo_de_embeddings,
-                               collection_metadata={"hnsw:space": "cosine"})
+indice = Chroma(collection_name="pdf", embedding_function=modelo_de_embeddings,
+                collection_metadata={"hnsw:space": "cosine"})
+indice.reset_collection()  # si la celda se ejecuta otra vez, empieza de cero en lugar de sumar fragmentos
+indice.add_documents(fragmentos)
 print(f"Índice listo en {time.time() - inicio:.0f} s")
 
 # %% [markdown]
@@ -290,11 +298,10 @@ mostrar_respuesta(PREGUNTA)
 # %% [markdown]
 # Compara con la respuesta del primer notebook: en la guía real, la PEC es voluntaria salvo que elijas la
 # evaluación continua, cuenta como máximo un 20 % y solo se suma si sacas al menos un 4 en el examen.
-# ¿Recoge la respuesta todos esos matices? (Ese 20 % coincide por casualidad con la guía ficticia del curso
-# pasado del primer notebook; no tienen nada que ver.)
+# ¿Recoge la respuesta todos esos matices?
 #
-# Prueba con más preguntas. Una tiene trampa: en la guía real hay una fecha de entrega con un año que no
-# cuadra. (Este comentario vale para la guía; si usas tu propio PDF, cambia las preguntas.)
+# La celda siguiente hace cuatro preguntas más. Una tiene trampa: en la guía real hay una fecha de entrega
+# con un año que no cuadra.
 
 # %%
 PREGUNTAS_DE_EJEMPLO = [
@@ -309,7 +316,7 @@ for pregunta in PREGUNTAS_DE_EJEMPLO:
 # %% [markdown]
 # ## 5. Tu turno
 #
-# Escribe tu pregunta. Si has subido tu propio PDF, pregúntale por él.
+# Escribe tu pregunta y ejecuta la celda.
 
 # %%
 MI_PREGUNTA = "¿Hay que sacar una nota mínima en el examen?"  #@param {type:"string"}
@@ -323,11 +330,7 @@ mostrar_respuesta(MI_PREGUNTA)
 # verdad en el PDF? Mira las fuentes. ¿Se contradice el propio documento? Un RAG repite lo que dicen los
 # documentos, también sus errores.
 #
-# Si tu PDF es escaneado (una foto de cada página), no habrá salido texto: hace falta reconocimiento óptico
-# de caracteres (OCR).
-#
-# LangChain acorta el código, pero cada pieza decide cosas por nosotros: dónde cortar, qué ficha guardar…
-# Para cambiarlas hay que saber qué hace cada una.
+# LangChain ahorra código, pero decide por nosotros dónde cortar o qué ficha guardar.
 
 # %% [markdown]
 # ## 7. Una ventana para preguntar
