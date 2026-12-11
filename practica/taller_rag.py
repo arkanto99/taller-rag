@@ -17,7 +17,9 @@
 #
 # En la primera parte vimos cómo funciona un RAG con el asistente de una asignatura. Ahora vamos a construir
 # uno pieza a pieza para la asignatura *Inferencia estadística*, con su guía de estudio, la grabación de una
-# tutoría y sus apuntes. La pregunta de partida es la misma:
+# tutoría y sus apuntes. En la teoría la asignatura era *Análisis de datos educativos*; aquí usamos otra
+# porque tiene apuntes reales en abierto. La guía sigue la misma plantilla y la PEC funciona igual. La
+# pregunta de partida es la misma:
 #
 # > **"¿Es obligatoria la PEC y cuánto cuenta en la nota final?"**
 #
@@ -240,8 +242,8 @@ print(preguntar_al_modelo([{"role": "user", "content": MI_PREGUNTA}]))
 # %% [markdown]
 # ## 2. Los materiales
 #
-# *En la teoría, apartado 3 (decisión 1): "¿Cómo convertimos los materiales en texto?" y "La guía de estudio
-# es una plantilla de campos".*
+# *En la teoría, apartado 3 (decisión 1): "¿Cómo convertimos los materiales en texto?", "La guía de estudio
+# es una plantilla de campos" y "Extraemos la guía campo a campo".*
 #
 # Nuestro asistente tiene tres tipos de materiales:
 # - La guía de estudio de este curso (2026/27) y la del curso pasado (2025/26). Son *ficticias*, pero siguen
@@ -728,7 +730,7 @@ mostrar(pd.DataFrame({"id": [f["id"] for f in fragmentos_de_prueba],
 # ## 4. Embeddings
 #
 # *En la teoría, apartado 2: "Un texto se convierte en una lista de números", "Lo parecido queda cerca" y
-# "Qué cuenta como parecido".*
+# "Qué cuenta como parecido"; apartado 3 (decisión 3): "Elegir el modelo de embeddings".*
 #
 # Cargamos un modelo de embeddings multilingüe, **bge-m3**, el que vimos en la teoría.
 # La primera vez hay que descargarlo (unos 2 GB): tarda dos o tres minutos.
@@ -927,7 +929,7 @@ mostrar(buscar_por_significado(PREGUNTA, indice, K))
 # %% [markdown]
 # ## 6. Una base de datos vectorial
 #
-# *En la teoría solo la nombramos; aquí la vemos con calma.*
+# *En la teoría apenas aparece; aquí la vemos con calma.*
 #
 # Nuestra tabla funciona, pero tiene límites:
 # - Vive en la memoria: si se cierra el notebook, se pierde. Aquí los vectores vienen calculados de un
@@ -1118,7 +1120,8 @@ mostrar(tabla_de_puestos(PREGUNTA_RRF))
 # %% [markdown]
 # ## 8. Filtrar por la ficha: la guía del curso pasado
 #
-# *En la teoría, apartado 3 (decisión 4): "La guía del curso pasado" y "Filtramos por curso académico".*
+# *En la teoría, apartado 3 (decisión 4): "¿Qué ficha lleva cada fragmento?", "La guía del curso pasado" y
+# "Filtramos por curso académico".*
 #
 # Creamos un índice nuevo, el **índice A**: lo mismo que hasta ahora más la guía de 2025/26. La guía del
 # curso pasado tiene la misma plantilla y casi el mismo texto, pero la PEC contaba un 20 % y las tutorías
@@ -1170,7 +1173,7 @@ mostrar(buscar_en_coleccion(coleccion_b, PREGUNTA_B, K_B, filtro=filtro))
 # %% [markdown]
 # ## 9. Generar la respuesta
 #
-# *En la teoría, apartado 2: "Lo que recibe el modelo"; apartado 3 (decisión 6): "El prompt de sistema también
+# *En la teoría, apartado 2: "Lo que recibe el modelo y lo que responde"; apartado 3 (decisión 6): "El prompt de sistema también
 # es diseño" y "Un modelo local que cite y aclare PEC" (en el taller lo probamos con Gemini; la idea es la
 # misma); apartado 5: "Lo que no está en los materiales".*
 #
@@ -1328,7 +1331,9 @@ print("Fragmentos que recibe el modelo:", [f["id"] for f in recuperados])
 # %% [markdown]
 # ## 10. Evaluar la recuperación
 #
-# *En la teoría, apartado 5: "Evaluar en dos niveles" y "Preguntas de referencia".*
+# *En la teoría, apartado 5: "Evaluar en dos niveles" y "Preguntas de referencia". Para las preguntas que
+# ningún buscador encuentra, apartado 3: "Recuperador y reranker" (decisión 3) y "Transformar la consulta
+# antes de buscar" (decisión 5).*
 #
 # Tenemos una batería de preguntas de referencia. De cada una sabemos en qué pasajes de los documentos está
 # la respuesta: un bloque de la guía, un minuto de la tutoría, un apartado de los apuntes. Como se anotan los
