@@ -2,12 +2,12 @@
 """Genera las guías de estudio ficticias del taller en JSON (carpeta datos/).
 
 Las guías siguen la plantilla de las guías de estudio de la UNED (apartados con bloques de campos
-«etiqueta: valor»), pero las asignaturas, las personas y todos los textos son inventados.
+"etiqueta: valor"), pero las asignaturas, las personas y todos los textos son inventados.
 
-- Guía de «Inferencia estadística», curso 2026/27. Sus apuntes son reales: los de la asignatura
+- Guía de "Inferencia estadística", curso 2026/27. Sus apuntes son reales: los de la asignatura
   homónima de la Universidad de Granada (datos/apuntes_ugr, CC BY 4.0).
 - La misma guía, curso 2025/26: se obtiene de la anterior cambiando solo lo que se indica.
-- Guía de «Modelos lineales», curso 2026/27: segunda asignatura, solo para el índice B.
+- Guía de "Modelos lineales", curso 2026/27: segunda asignatura, solo para el índice B.
 
 Uso:  python construir_corpus.py
 """
@@ -16,7 +16,7 @@ import json
 import os
 
 CARPETA_DATOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "datos")
-AVISO = ("DOCUMENTO FICTICIO. Guía inventada para el taller «Pregúntale a tus documentos», "
+AVISO = ('DOCUMENTO FICTICIO. Guía inventada para el taller "Pregúntale a tus documentos", '
          "siguiendo la plantilla de las guías de estudio de la UNED.")
 
 
@@ -202,8 +202,8 @@ GUIA_IE_2627 = {
         ]),
         bloque("otras", "10. Sistema de evaluación", "OTRAS ACTIVIDADES EVALUABLES", [
             campo("¿Hay otra/s actividad/es evaluable/s?", "Sí, no presencial"),
-            campo("Descripción", "Cuestionarios de autoevaluación por tema (en el curso virtual se llaman «PEC de "
-                                 "autoevaluación»). Son voluntarios y sirven para practicar."),
+            campo("Descripción", 'Cuestionarios de autoevaluación por tema (en el curso virtual se llaman "PEC de '
+                                 'autoevaluación"). Son voluntarios y sirven para practicar.'),
             campo("Criterios de evaluación", "No se califican. Al terminar cada cuestionario, el curso virtual "
                                              "muestra la puntuación obtenida y las respuestas correctas."),
             campo("Ponderación en la nota final", "0 %"),

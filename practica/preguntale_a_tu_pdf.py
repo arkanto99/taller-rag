@@ -32,15 +32,31 @@
 # | Buscar los *k* más parecidos (sección 5) | `buscador.invoke(pregunta)` |
 # | Búsqueda híbrida (sección 7) | No se usa: solo por significado |
 # | El mensaje con los fragmentos y el modelo (sección 9) | Igual, pero la procedencia es solo la página y el prompt es más corto |
+#
+# ### Antes de empezar
+# - Hace falta una cuenta de Google. Si la de tu universidad no deja usar Colab, usa una personal.
+# - Todo se ejecuta en un ordenador de Google, no en el tuyo: en tu portátil no se instala ni se descarga nada.
+# - Si Colab avisa de que el notebook no lo ha creado Google, pulsa *Ejecutar de todos modos*.
+# - Para conservar tus cambios: *Archivo → Guardar una copia en Drive*. Si no, se pierden al cerrar.
+# - Colab apaga su ordenador tras un rato sin uso. Al volver otro día, hay que ejecutar otra vez desde el
+#   principio.
+#
+# ### Cómo se usa
+# - Cada celda se ejecuta con el botón ▶ de su izquierda o con `Mayús + Intro`, en orden, de arriba abajo.
+# - Si te has quedado atrás, pulsa en la celda a la que quieres llegar y usa *Entorno de ejecución → Ejecutar
+#   anteriores* (`Ctrl + F8`).
+# - Los deslizadores, casillas y cajas de texto cambian un valor sin tocar el código: cámbialo y vuelve a
+#   ejecutar la celda.
 
 # %% [markdown]
 # ## 0. Preparación
 #
 # Instala las librerías y prepara el modelo de lenguaje. Tarda un par de minutos.
 
-# %%
+# %% cellView="form"
 #@title Preparación (no hace falta leer el código)
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -81,7 +97,7 @@ def ollama_responde():
 if EN_COLAB:
     print("1/3 Instalando librerías…")
     ejecutar("pip install -q langchain-core==1.8.5 langchain-text-splitters==1.2.0 langchain-huggingface==1.3.0 "
-             "langchain-chroma==1.2.0 chromadb==1.5.9 pypdf==7.2.0 ollama==0.6.4 gradio==6.33.0 sentence-transformers")
+             "langchain-chroma==1.2.0 chromadb==1.5.9 pypdf==7.2.0 ollama==0.6.4 gradio==6.33.0 sentence-transformers==6.3.0")
     if USAR_OLLAMA:
         print("2/3 Instalando y arrancando Ollama…")
         if shutil.which("ollama") is None:
@@ -123,10 +139,17 @@ print("Modelo de lenguaje:", MODELO)
 # ## 1. El documento
 #
 # Deja la dirección de la guía o, si prefieres usar un PDF tuyo, marca la casilla y súbelo cuando se abra la
-# ventana. El deslizador limita las páginas que se leen, para que un PDF largo no tarde demasiado.
+# ventana. El deslizador limita las páginas que se leen, para que un PDF largo no tarde demasiado. Con un PDF
+# tuyo, cambia también `DOCUMENTO` en la sección 4: es lo que le dice al asistente de qué trata el documento.
+#
+# Si tu documento está en Word, guárdalo antes como PDF (*Archivo → Guardar como → PDF*). Si es un PDF
+# escaneado (fotos de las páginas), no tiene texto que leer. Un arreglo sencillo: súbelo a Google Drive, ábrelo
+# con *Abrir con → Documentos de Google*, que reconoce el texto de las imágenes, y descárgalo otra vez como
+# PDF. Con impresos antiguos o manuscritos, revisa el resultado: puede tener muchos errores.
 #
 # Si usas un PDF propio, recuerda que en Colab va a un ordenador de Google y que, sin GPU, sus fragmentos se
-# envían además a Gemini. No subas nada confidencial.
+# envían además a Gemini, con las condiciones de uso de Google. No subas nada confidencial ni con datos
+# personales de estudiantes.
 
 # %%
 URL_DEL_PDF = "https://www.dykinson.com/wp-content/uploads/2026/07/61023104_2027.pdf"  #@param {type:"string"}
@@ -157,7 +180,8 @@ print("Documento:", FICHERO_PDF, "·", round(os.path.getsize(FICHERO_PDF) / 1024
 #
 # Sacamos el texto de cada página. En LangChain, cada texto con su ficha es un `Document`: el texto
 # va en `page_content` y la ficha en `metadata`. Aquí la ficha dice de qué fichero y de qué página sale,
-# para poder citarlo después.
+# para poder citarlo después. Es la página del fichero PDF, contando desde la primera: puede no coincidir con
+# el número impreso en el documento.
 #
 # En la guía, la página 11 es la de la evaluación: una tabla de campos. Busca el campo "¿Hay PEC?": ¿qué
 # valor tiene al lado? (Si usas tu propio PDF, cambia el número de página.)
@@ -177,7 +201,7 @@ print(len(lector.pages), "páginas en el PDF;", len(paginas), "leídas")
 print(total_de_palabras, "palabras en total")
 if total_de_palabras == 0:
     raise RuntimeError("Este PDF no tiene texto: parece escaneado (fotos de las páginas). "
-                       "Haría falta reconocimiento óptico de caracteres (OCR). Prueba con otro PDF.")
+                       "Haría falta reconocer el texto de las imágenes (OCR): mira la sección 1.")
 
 # %%
 PAGINA_A_VER = 11  #@param {type:"integer"}
@@ -255,11 +279,17 @@ print(f"Índice listo en {time.time() - inicio:.0f} s")
 #
 # El buscador devuelve los *k* fragmentos más parecidos a la pregunta. Con ellos montamos el mensaje para el
 # modelo: cada fragmento numerado y con la página de la que sale.
+#
+# Escribe en `DOCUMENTO` de qué trata tu PDF: el asistente lo dice en su primera frase de instrucciones.
+#
+# Debajo de cada respuesta salen los fragmentos que recibió el modelo, marcados según si la respuesta los cita
+# o no. Que cite [2] no garantiza que el fragmento 2 diga eso: compruébalo leyéndolo.
 
 # %%
 K = 4  #@param {type:"slider", min:1, max:10, step:1}
+DOCUMENTO = "la guía de estudio de Inferencia estadística (Grado en Matemáticas, UNED, curso 2026/27)"  #@param {type:"string"}
 
-PROMPT_DE_SISTEMA = """Eres un asistente que responde preguntas sobre un documento.
+PROMPT_DE_SISTEMA = f"""Eres un asistente que responde preguntas sobre {DOCUMENTO}.
 Normas:
 1. Responde en castellano, de forma breve y clara.
 2. Usa solo la información de los fragmentos. No añadas nada que no esté en ellos.
@@ -284,12 +314,26 @@ def responder(pregunta):
     return preguntar_al_modelo(mensajes), recuperados
 
 
-def lista_de_fuentes(recuperados):
-    """Una línea por fragmento: su número, su página y el principio del texto."""
+def numeros_citados(respuesta):
+    """Los números de fragmento que cita la respuesta: "[2]", "[1, 3]" o "[1][3]"."""
+    citados = set()
+    for grupo in re.findall(r"\[([\d,\s]+)\]", respuesta):
+        for numero in re.findall(r"\d+", grupo):
+            citados.add(int(numero))
+    return citados
+
+
+def lista_de_fuentes(recuperados, respuesta):
+    """Una línea por fragmento recibido: si se cita o no, su página y el principio del texto."""
+    citados = numeros_citados(respuesta)
     lineas = []
     for numero, fragmento in enumerate(recuperados, start=1):
+        marca = "citado   " if numero in citados else "no citado"
         principio = fragmento.page_content[:90].replace("\n", " ")
-        lineas.append(f"[{numero}] página {fragmento.metadata['pagina']}: {principio}…")
+        lineas.append(f"[{numero}] {marca} · página {fragmento.metadata['pagina']}: {principio}…")
+    inexistentes = sorted(n for n in citados if n < 1 or n > len(recuperados))
+    if inexistentes:
+        lineas.append("OJO: la respuesta cita fragmentos que el modelo no recibió: " + str(inexistentes))
     return lineas
 
 
@@ -297,8 +341,8 @@ def mostrar_respuesta(pregunta):
     respuesta, recuperados = responder(pregunta)
     print("PREGUNTA:", pregunta)
     print(respuesta)
-    print("Fuentes:")
-    for linea in lista_de_fuentes(recuperados):
+    print("Fragmentos que recibió el modelo:")
+    for linea in lista_de_fuentes(recuperados, respuesta):
         print("  " + linea)
     print()
 
@@ -338,8 +382,8 @@ mostrar_respuesta(MI_PREGUNTA)
 #
 # Para comentar entre todos. ¿Se ha leído bien la tabla de evaluación? ¿Y los símbolos matemáticos? ¿Hay
 # fragmentos que cortan una tabla o una frase por la mitad? Cuando la respuesta es "No consta", ¿estaba de
-# verdad en el PDF? Mira las fuentes. ¿Se contradice el propio documento? Un RAG repite lo que dicen los
-# documentos, también sus errores.
+# verdad en el PDF? Mira los fragmentos que recibió el modelo. ¿Se contradice el propio documento? Un RAG
+# repite lo que dicen los documentos, también sus errores.
 #
 # LangChain ahorra código, pero corta por caracteres sin saber qué es un bloque de la guía, y la única
 # procedencia que guarda es la página.
@@ -357,13 +401,13 @@ import gradio as gr
 
 def preguntar_desde_la_interfaz(pregunta):
     respuesta, recuperados = responder(pregunta)
-    return respuesta, "\n".join(lista_de_fuentes(recuperados))
+    return respuesta, "\n".join(lista_de_fuentes(recuperados, respuesta))
 
 
 interfaz = gr.Interface(
     fn=preguntar_desde_la_interfaz,
     inputs=gr.Textbox(label="Tu pregunta"),
-    outputs=[gr.Textbox(label="Respuesta"), gr.Textbox(label="Fuentes")],
+    outputs=[gr.Textbox(label="Respuesta"), gr.Textbox(label="Fragmentos que recibió el modelo")],
     title="Pregúntale a tu PDF",
     description="Responde solo con lo que dice el documento y cita los fragmentos que usa.",
     examples=[PREGUNTA] + PREGUNTAS_DE_EJEMPLO,
@@ -381,3 +425,19 @@ if EN_COLAB:
     output.serve_kernel_port_as_iframe(interfaz.server_port, path="/?__theme=light", height=700)
 else:
     interfaz.launch(share=False)
+
+# %% [markdown]
+# ## Para montarlo en tu asignatura
+#
+# Este notebook sirve para probar la idea, no para dárselo a tus estudiantes. Para un asistente de verdad
+# haría falta, como mínimo:
+# - Un ordenador de tu universidad en lugar de Colab, con un modelo que no envíe las preguntas ni los
+#   documentos fuera.
+# - Preparar bien los materiales (la sección 6 muestra lo que se pierde con un PDF tal cual) y actualizarlos
+#   cada curso.
+# - Probarlo con preguntas reales de tus estudiantes antes de abrirlo, y revisar de vez en cuando lo que
+#   responde.
+#
+# Si quieres dar el paso, habla con el servicio de informática o de innovación docente de tu universidad. Las
+# seis preguntas de la diapositiva "Antes de poner un asistente en tu asignatura" son un buen guion para esa
+# conversación.

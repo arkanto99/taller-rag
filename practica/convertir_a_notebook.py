@@ -3,8 +3,9 @@
 Uso, desde la carpeta practica/:   python convertir_a_notebook.py
 
 - notebooks/taller_rag.ipynb y notebooks/preguntale_a_tu_pdf.ipynb: los notebooks, sin la cabecera para
-  desarrolladores y pidiendo GPU T4 en Colab.
-- notebooks/datos.zip: el corpus del primer notebook, para subirlo a Colab mientras el repo no esté publicado.
+  desarrolladores y sin pedir GPU en Colab (en el taller se usa Gemini).
+- notebooks/datos.zip: el corpus del primer notebook en un zip. No va a GitHub: sirve para probar el notebook
+  en Colab sin descargar el repo (se sube con el panel de archivos y la preparación lo usa).
 """
 import os
 import zipfile
@@ -21,9 +22,9 @@ for script in SCRIPTS:
     notebook.cells = [celda for celda in notebook.cells if celda.cell_type != "raw"]  # la cabecera del script
     for numero, celda in enumerate(notebook.cells, start=1):
         celda.id = f"celda-{numero:02d}"  # identificadores fijos: al regenerar, git solo ve los cambios de verdad
+    # Sin "accelerator": Colab abre el notebook sin GPU, como en el taller (con Gemini como modelo de lenguaje)
     notebook.metadata = {
-        "accelerator": "GPU",
-        "colab": {"gpuType": "T4", "provenance": []},
+        "colab": {"provenance": []},
         "kernelspec": {"name": "python3", "display_name": "Python 3"},
         "language_info": {"name": "python"},
     }

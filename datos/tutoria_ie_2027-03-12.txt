@@ -1,6 +1,6 @@
 ---
 id: tutoria-ie-2027-03-12
-aviso: DOCUMENTO FICTICIO. Transcripción automática inventada para el taller «Pregúntale a tus documentos».
+aviso: DOCUMENTO FICTICIO. Transcripción automática inventada para el taller "Pregúntale a tus documentos".
 asignatura: Inferencia estadística
 curso: 2026/27
 tipo: tutoría grabada

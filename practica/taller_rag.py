@@ -23,13 +23,32 @@
 #
 # > **"¿Es obligatoria la PEC y cuánto cuenta en la nota final?"**
 #
+# ### Antes de empezar
+# - Hace falta una cuenta de Google. Si la de tu universidad no deja usar Colab, usa una personal.
+# - Todo se ejecuta en un ordenador de Google, no en el tuyo: en tu portátil no se instala ni se descarga nada.
+# - Si Colab avisa de que el notebook no lo ha creado Google, pulsa *Ejecutar de todos modos*.
+# - Para conservar tus cambios: *Archivo → Guardar una copia en Drive*. Si no, se pierden al cerrar.
+# - Colab apaga su ordenador tras un rato sin uso. Al volver otro día, hay que ejecutar otra vez desde el
+#   principio.
+#
 # ### Cómo se usa este notebook
 # - Cada bloque gris es una *celda*. Se ejecuta con el botón ▶ de su izquierda o con `Mayús + Intro`.
-# - Hay que ejecutarlas en orden, de arriba abajo.
+# - Hay que ejecutarlas en orden, de arriba abajo. Lo más cómodo es, al empezar, *Entorno de ejecución →
+#   Ejecutar todas*: la preparación y las descargas se hacen mientras lees.
+# - Si te has quedado atrás o te has saltado alguna celda, pulsa en la celda a la que quieres llegar y usa
+#   *Entorno de ejecución → Ejecutar anteriores* (`Ctrl + F8`).
 # - No hace falta escribir código. En algunas celdas hay deslizadores o cajas de texto para cambiar un valor:
 #   cámbialo y vuelve a ejecutar la celda.
+# - Las celdas cuyo código no hace falta leer están plegadas: solo se ve su título. Si tienes curiosidad,
+#   pulsa *Mostrar código*.
 # - Si algo falla, vuelve a ejecutar la celda. Si sigue fallando: menú *Entorno de ejecución → Reiniciar sesión*
 #   y ejecuta otra vez desde el principio.
+#
+# ### Lo esencial
+# Si vas con prisa, céntrate en las secciones 1 (el problema), 3 (trocear), 4 y 5 (buscar por significado),
+# 8 (la guía del curso pasado), 9 (generar la respuesta) y el final de la 10 ("Qué dicen los resultados").
+# Las secciones 2, 6 y 7 y las medidas de la 10 son para profundizar: ejecútalas, pero no hace falta
+# detenerse en ellas.
 
 # %% [markdown]
 # ## 0. Preparación
@@ -37,7 +56,7 @@
 # Esta celda instala las librerías (código ya hecho que vamos a usar) y descarga los
 # documentos del taller. Tarda un par de minutos.
 
-# %%
+# %% cellView="form"
 #@title Preparación (no hace falta leer el código)
 import glob
 import html
@@ -67,7 +86,7 @@ if USAR_OLLAMA:
 else:
     MODELO = "google/gemini-3.5-flash-lite"
 
-REPO_DEL_TALLER = "https://github.com/arkanto99/taller-rag"  # PENDIENTE: confirmar la dirección al publicar el repo
+REPO_DEL_TALLER = "https://github.com/arkanto99/taller-rag"  # de aquí se descargan los documentos del taller
 
 
 def ejecutar(orden):
@@ -91,7 +110,7 @@ def ollama_responde():
 if EN_COLAB:
     # Si la celda se ejecuta otra vez, se salta lo que ya está hecho.
     print("1/4 Instalando librerías…")
-    ejecutar("pip install -q chromadb==1.5.9 rank-bm25==0.2.2 ollama==0.6.4 sentence-transformers")
+    ejecutar("pip install -q chromadb==1.5.9 rank-bm25==0.2.2 ollama==0.6.4 sentence-transformers==6.3.0")
 
     if USAR_OLLAMA:
         print("2/4 Instalando y arrancando Ollama…")
@@ -143,6 +162,26 @@ if os.path.isdir("datos"):
     CARPETA_DATOS = "datos"
 else:
     CARPETA_DATOS = os.path.join("..", "datos")
+
+# Los apuntes de la Universidad de Granada no están en nuestro repo: los descargamos de su repositorio
+# original, siempre de la misma versión (un commit fijo), para que el texto no cambie.
+APUNTES_UGR = ("https://raw.githubusercontent.com/libreim/inferencia-estadistica/"
+               "40b0c1325b1335423464ef749483486f647ee2ef/StatisticalInference/Sections/")
+CARPETA_APUNTES = os.path.join(CARPETA_DATOS, "apuntes_ugr")
+os.makedirs(CARPETA_APUNTES, exist_ok=True)
+for nombre in ["Intro.tex", "Familias.tex", "Estimacion.tex", "Exponencial.tex", "Hipotesis.tex", "Bayesiana.tex"]:
+    destino = os.path.join(CARPETA_APUNTES, nombre)
+    if os.path.exists(destino):
+        continue  # ya descargado
+    try:
+        with urllib.request.urlopen(APUNTES_UGR + nombre, timeout=30) as respuesta:
+            contenido = respuesta.read()
+    except OSError:
+        raise RuntimeError("No he podido descargar los apuntes de la Universidad de Granada de " + APUNTES_UGR
+                           + ". Comprueba la conexión y vuelve a ejecutar esta celda.") from None
+    with open(destino, "wb") as fichero:
+        fichero.write(contenido)
+    print("Descargado de los apuntes de la Universidad de Granada:", nombre)
 
 
 if EN_NOTEBOOK:
@@ -242,17 +281,18 @@ print(preguntar_al_modelo([{"role": "user", "content": MI_PREGUNTA}]))
 # %% [markdown]
 # ## 2. Los materiales
 #
-# *En la teoría, apartado 3 (decisión 1): "¿Cómo convertimos los materiales en texto?", "La guía de estudio
-# es una plantilla de campos" y "Extraemos la guía campo a campo".*
+# *En la teoría, apartado 3 (decisión 1): "¿Cómo convertimos los materiales en texto?" y "La guía de estudio
+# es una plantilla de campos".*
 #
 # Nuestro asistente tiene tres tipos de materiales:
 # - La guía de estudio de este curso (2026/27) y la del curso pasado (2025/26). Son *ficticias*, pero siguen
 #   la plantilla de las guías de la UNED.
 # - La transcripción automática de una tutoría grabada, también ficticia.
 # - Unos apuntes reales de la misma materia: los de *Inferencia Estadística* de la Universidad de Granada
-#   (Herrera Poyatos et al.), escritos en LaTeX y publicados con licencia CC BY 4.0.
+#   (Herrera Poyatos et al.), escritos en LaTeX y publicados con licencia CC BY 4.0. La celda de preparación
+#   los descarga de su repositorio de GitHub (libreim/inferencia-estadistica).
 
-# %%
+# %% cellView="form"
 #@title Funciones para leer los documentos
 def leer_guia(nombre_fichero):
     """Lee una guía de estudio guardada en JSON."""
@@ -308,7 +348,8 @@ print("Apuntes:", len(apuntes), "capítulos ·", sum(len(t.split()) for t in apu
 # del PDF se pierde esa estructura, los valores quedan sueltos y, si hay campos vacíos, ya no se sabe qué
 # valor va con qué etiqueta. Compara las dos versiones del bloque de la prueba presencial:
 
-# %%
+# %% cellView="form"
+#@title Dos formas de sacar el texto de un bloque de la guía
 def bloque_como_texto_plano(bloque):
     """Simula una extracción que pierde la estructura: etiquetas y valores, todo seguido."""
     trozos = [bloque["titulo"]]
@@ -351,13 +392,15 @@ print("\n".join(campos[-5:-1]))
 # En matemáticas, los apuntes se escriben casi siempre en LaTeX: texto con órdenes como `\begin{definition}`
 # o `\textbf{…}` y fórmulas entre símbolos `$`. Las órdenes de formato las quitamos. Las fórmulas las
 # conservamos en LaTeX: ayudan poco a buscar, porque nadie pregunta en LaTeX, pero el modelo de lenguaje las
-# lee bien y las necesita para responder.
+# necesita para responder. Suele entenderlas, porque ha visto mucho LaTeX al entrenarse, aunque un modelo
+# pequeño puede equivocarse con las fórmulas largas.
 #
 # De las imágenes guardamos solo el pie. Se podrían aprovechar: un modelo que entiende imágenes puede
 # describirlas una vez, al preparar el índice, y esa descripción se busca como cualquier otro texto. Pero es
 # más complejo y más caro de montar.
 
-# %%
+# %% cellView="form"
+#@title Limpiar el LaTeX
 # Entornos de LaTeX que se convierten en una palabra que se pueda leer.
 NOMBRES_DE_ENTORNOS = {
     "definition": "Definición.", "thm": "Teorema.", "lem": "Lema.", "prop": "Proposición.",
@@ -401,7 +444,8 @@ print("LIMPIO:\n", limpiar_latex(ejemplo))
 # En un sistema real, la pregunta pasaría por la misma normalización (quien escriba "tipo 1" encontraría
 # "tipo I"). Aquí, para no complicar el código, solo normalizamos los fragmentos.
 
-# %%
+# %% cellView="form"
+#@title Normalizar el texto para buscar
 SUSTITUCIONES = [
     ("pe ce", "PEC"),
     ("pe valor", "p-valor"),
@@ -451,7 +495,8 @@ for linea in tutoria[1].splitlines():
 # siguiente empieza por "PEC en la nota final: 30 %", sin decir de qué asignatura ni de qué curso. Mueve los
 # deslizadores y prueba con solape.
 
-# %%
+# %% cellView="form"
+#@title Trocear la guía cada N palabras
 PALABRAS_POR_FRAGMENTO = 110  #@param {type:"slider", min:20, max:300, step:10}
 SOLAPE = 0  #@param {type:"slider", min:0, max:50, step:5}
 
@@ -546,7 +591,7 @@ mostrar_en_columnas(columnas)
 # Así cada fragmento se entiende por sí solo, pero hay que programar un troceado distinto para cada tipo de
 # material.
 
-# %%
+# %% cellView="form"
 #@title Funciones para trocear por estructura (no hace falta leer el código)
 CONTEXTUALIZAR = True  # la casilla está en la celda "Una línea de contexto delante"
 
@@ -720,7 +765,7 @@ mostrar_en_columnas([
     columna("Texto para buscar", ejemplo_tutoria["texto_busqueda"]),
 ])
 
-# %%
+# %% cellView="form"
 #@title Todos los fragmentos (pulsa en un texto para verlo entero)
 mostrar(pd.DataFrame({"id": [f["id"] for f in fragmentos_de_prueba],
                       "palabras": [len(f["texto"].split()) for f in fragmentos_de_prueba],
@@ -807,8 +852,12 @@ MAXIMO_DE_PALABRAS_APUNTES = 350
 CONTEXTUALIZAR = True
 fragmentos = trocear_todo([guia], [tutoria], apuntes)
 
-guardados = np.load(os.path.join(CARPETA_DATOS, "vectores_bge_m3.npz"))
-VECTORES_GUARDADOS = dict(zip(guardados["textos"], guardados["vectores"]))
+# Los vectores guardados son de bge-m3: si cambias MODELO_EMBEDDINGS, no sirven y se calculan todos.
+if MODELO_EMBEDDINGS == "BAAI/bge-m3":
+    guardados = np.load(os.path.join(CARPETA_DATOS, "vectores_bge_m3.npz"))
+    VECTORES_GUARDADOS = dict(zip(guardados["textos"], guardados["vectores"]))
+else:
+    VECTORES_GUARDADOS = {}
 
 
 def vectorizar_fragmentos(fragmentos):
@@ -828,12 +877,12 @@ print(len(vectores), "fragmentos, cada uno con un vector de", vectores.shape[1],
 # %% [markdown]
 # ### Un mapa de los fragmentos
 #
-# Para dibujar los vectores en un plano, reducimos sus 1024 números a solo 2. El mapa es como una sombra: dos
+# Para dibujar los vectores en un plano, reducimos sus 1024 números (los de bge-m3) a solo 2. El mapa es como una sombra: dos
 # puntos que salen juntos en el dibujo pueden no estar tan cerca de verdad, y los ejes no significan nada
-# concreto. El buscador no usa este dibujo, sino los 1024 números. Aun así, sirve para ver qué materiales
+# concreto. El buscador no usa este dibujo, sino todos los números. Aun así, sirve para ver qué materiales
 # quedan cerca de la pregunta (la estrella).
 
-# %%
+# %% cellView="form"
 #@title Mapa de los fragmentos (reducido a dos dimensiones para poder dibujarlo)
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
@@ -892,7 +941,8 @@ dibujar_mapa(fragmentos, vectores, PREGUNTA_MAPA, "Fragmentos según bge-m3 (la 
 # %% [markdown]
 # ## 5. El índice y la búsqueda
 #
-# *En la teoría, apartado 2: "El índice" y "Buscar es encontrar los vecinos más cercanos".*
+# *En la teoría, apartado 2: "Un RAG tiene dos etapas principales" (el paso "Índice") y "Buscar es encontrar
+# los vecinos más cercanos".*
 #
 # El índice es una tabla: para cada fragmento, su texto, su vector y su ficha (de qué asignatura, curso y tipo
 # de material es; lo que se suele llamar *metadatos*). Buscar es convertir la
@@ -1061,7 +1111,7 @@ mostrar(buscar_por_palabras(PREGUNTA_BM25, fragmentos, bm25, K_BM25))
 # Gana el fragmento del primer ejemplo, aunque no encabece ninguna lista: sale bien en las dos. El 60 suaviza la
 # diferencia entre los primeros puestos: sin él, el 1.º valdría el doble que el 2.º y el triple que el 3.º.
 
-# %%
+# %% cellView="form"
 #@title Funciones de la búsqueda híbrida
 def fusionar_rrf(listas_de_ids, constante=60):
     """Suma 1/(constante + puesto) de cada lista. Devuelve los ids ordenados de más a menos puntos."""
@@ -1120,8 +1170,8 @@ mostrar(tabla_de_puestos(PREGUNTA_RRF))
 # %% [markdown]
 # ## 8. Filtrar por la ficha: la guía del curso pasado
 #
-# *En la teoría, apartado 3 (decisión 4): "¿Qué ficha lleva cada fragmento?", "La guía del curso pasado" y
-# "Filtramos por curso académico".*
+# *En la teoría, apartado 3 (decisión 4): "La guía del curso pasado", con su recuadro "Filtramos por curso
+# académico".*
 #
 # Creamos un índice nuevo, el **índice A**: lo mismo que hasta ahora más la guía de 2025/26. La guía del
 # curso pasado tiene la misma plantilla y casi el mismo texto, pero la PEC contaba un 20 % y las tutorías
@@ -1173,9 +1223,8 @@ mostrar(buscar_en_coleccion(coleccion_b, PREGUNTA_B, K_B, filtro=filtro))
 # %% [markdown]
 # ## 9. Generar la respuesta
 #
-# *En la teoría, apartado 2: "Lo que recibe el modelo y lo que responde"; apartado 3 (decisión 6): "El prompt de sistema también
-# es diseño" y "Un modelo local que cite y aclare PEC" (en el taller lo probamos con Gemini; la idea es la
-# misma); apartado 5: "Lo que no está en los materiales".*
+# *En la teoría, apartado 2: "Lo que recibe el modelo y lo que responde"; apartado 3 (decisión 6): "Elegir el modelo que
+# redacta" y "El prompt de sistema también es diseño"; apartado 5: "Lo que no está en los materiales".*
 #
 # Ya sabemos encontrar los fragmentos. Falta el último paso: dárselos al modelo junto con la pregunta.
 # El modelo recibe dos mensajes:
@@ -1354,7 +1403,11 @@ print("Fragmentos que recibe el modelo:", [f["id"] for f in recuperados])
 
 # %%
 with open(os.path.join(CARPETA_DATOS, "preguntas_referencia.json"), encoding="utf-8") as f:
-    PREGUNTAS_REFERENCIA = json.load(f)["preguntas"]
+    try:
+        PREGUNTAS_REFERENCIA = json.load(f)["preguntas"]
+    except json.JSONDecodeError as error:
+        raise RuntimeError(f"No se puede leer preguntas_referencia.json: revisa las comas, comillas y llaves "
+                           f"cerca de la línea {error.lineno}.") from None
 
 
 def es_util(id_fragmento, fuentes, fragmentos_por_id):
@@ -1371,7 +1424,7 @@ def preguntas_evaluables(fragmentos_usados):
     unidades = set()
     for f in fragmentos_usados:
         unidades.update(f["unidades"])
-    return [p for p in PREGUNTAS_REFERENCIA if p["fuentes"] and set(p["fuentes"]) <= unidades]
+    return [p for p in PREGUNTAS_REFERENCIA if p.get("fuentes") and set(p["fuentes"]) <= unidades]
 
 
 def evaluar(buscador, k, preguntas, fragmentos_usados):
@@ -1406,13 +1459,13 @@ def ids_por_significado(pregunta, k):
 K_EVALUACION = 3  #@param {type:"slider", min:1, max:10, step:1}
 buscadores = {
     "por palabras (BM25)": ids_por_palabras,
-    "por significado (bge-m3)": ids_por_significado,
+    f"por significado ({MODELO_EMBEDDINGS.split('/')[-1]})": ids_por_significado,  # el modelo de la sección 4
     "híbrido (RRF)": buscar_hibrido,
 }
 evaluables = preguntas_evaluables(fragmentos)  # las que tienen respuesta en los materiales de este curso
 grupos = {
-    "con las palabras de los documentos": [p for p in evaluables if p["vocabulario"] == "el de los documentos"],
-    "con otras palabras": [p for p in evaluables if p["vocabulario"] == "otras palabras"],
+    "con las palabras de los documentos": [p for p in evaluables if p.get("vocabulario") == "el de los documentos"],
+    "con otras palabras": [p for p in evaluables if p.get("vocabulario") == "otras palabras"],
     "todas": evaluables,
 }
 
@@ -1453,7 +1506,7 @@ def puesto_del_primer_util(ids, fuentes):
 
 filas = []
 for p in evaluables:
-    fila = {"pregunta": p["pregunta"], "vocabulario": p["vocabulario"]}
+    fila = {"pregunta": p["pregunta"], "vocabulario": p.get("vocabulario", "—")}
     for nombre, buscador in buscadores.items():
         fila[nombre] = puesto_del_primer_util(buscador(p["pregunta"], 20), p["fuentes"])
     filas.append(fila)
@@ -1465,7 +1518,9 @@ mostrar(pd.DataFrame(filas))
 # Con las palabras de los documentos, BM25 acierta a la primera en todas y la búsqueda por significado queda
 # por detrás. Con otras palabras pasa lo contrario: BM25 casi nunca encuentra el pasaje, porque no comparte
 # palabras con la pregunta ("tutorías" no es "tutoría", y "campana de Gauss" no es "distribución normal"). La
-# búsqueda por significado encuentra la mayoría.
+# búsqueda por significado encuentra la mayoría. Nuestro BM25 es el más simple: compara las palabras tal
+# cual. Si se redujera cada palabra a su raíz (*stemming*), "tutorías" y "tutoría" sí coincidirían y
+# mejoraría algo; "campana de Gauss" seguiría sin encontrar "distribución normal".
 #
 # El híbrido es casi tan bueno como BM25 en el primer grupo, pero en el segundo se queda lejos de la búsqueda
 # por significado. RRF premia a los fragmentos que salen en las dos listas: si BM25 devuelve fragmentos que
@@ -1484,3 +1539,39 @@ mostrar(pd.DataFrame(filas))
 #
 # Son pocas preguntas: una diferencia pequeña no es concluyente. Lo útil es repetir la misma batería cada vez
 # que se cambia algo (el troceado, el modelo de embeddings, el buscador) y comprobar si mejora o empeora.
+
+# %% [markdown]
+# ## Para seguir probando
+#
+# Ideas para cuando tengas tiempo. Recuerda guardar antes una copia en Drive (*Archivo → Guardar una copia en
+# Drive*).
+#
+# - **Trocear de otra forma.** En la primera celda de "Los vectores de todos los fragmentos" (sección 4),
+#   cambia `MINUTOS_POR_TRAMO`, `MAXIMO_DE_PALABRAS_APUNTES` o `CONTEXTUALIZAR`. Después ejecuta desde ahí hasta
+#   el final (*Entorno de ejecución → Ejecutar después*, `Ctrl + F10`) y mira si cambia la evaluación de la
+#   sección 10. Los vectores de los fragmentos nuevos se calculan en el momento: sin GPU, tarda unos minutos.
+# - **Pasar más o menos fragmentos al modelo.** Cambia `K_RAG` en la sección 9. Con 1 o 2, ¿se pierde algún
+#   dato? Con 8, ¿se confunde el modelo?
+# - **Escribir otro prompt.** En "Tu turno" (sección 9): un tutor que da pistas, respuestas pensadas para
+#   alumnos de primer curso… Pruébalo con varias preguntas, no solo con una.
+# - **Probar otro modelo de embeddings.** En la sección 4, cambia `MODELO_EMBEDDINGS` por otro modelo
+#   multilingüe de Hugging Face, por ejemplo `"sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"`,
+#   mucho más pequeño. Ejecuta desde ahí hasta el final y compara la evaluación de la sección 10.
+# - **Añadir tus propias preguntas de referencia.** Están en `datos/preguntas_referencia.json` (en Colab, en
+#   el panel de archivos de la izquierda: doble clic para editarlo). Cada pregunta lleva su respuesta y sus
+#   fuentes, los pasajes que la responden: un bloque de la guía, el minuto de una intervención de la tutoría
+#   o un apartado de los apuntes. Sus nombres se parecen a los de la columna "id" de la tabla "Todos los
+#   fragmentos" (sección 3), sin el "-1", "-2" final de los apartados partidos:
+#
+#   ```
+#   {"id": "P13", "indice": "A", "tipo": "organización", "vocabulario": "otras palabras",
+#    "pregunta": "¿Cuándo son las tutorías?",
+#    "respuesta": "Cada quince días, los jueves de 18:00 a 19:00, por videoconferencia.",
+#    "fuentes": ["guia-ie-2026-27#tutorizacion"]}
+#   ```
+#
+#   Guarda el fichero y vuelve a ejecutar la sección 10.
+# - **Usar tus propios documentos.** Este notebook está hecho a la medida de sus materiales: la guía en JSON,
+#   la tutoría con marcas de tiempo y los apuntes en LaTeX. Para probar con un PDF tuyo, lo más rápido es el
+#   segundo notebook, *Pregúntale a tu PDF*. Para adaptar este, habría que cambiar las funciones de lectura
+#   (sección 2) y de troceado (sección 3); los vectores, la búsqueda, la respuesta y la evaluación sirven igual.

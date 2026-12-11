@@ -1,5 +1,5 @@
 {
-  "aviso": "Preguntas de referencia del taller. Cada fuente útil se indica como documento#unidad: el bloque de la guía, el minuto de la tutoría o el apartado de los apuntes. Una lista vacía significa que la respuesta no está en los materiales. El campo «vocabulario» dice si las palabras importantes de la pregunta aparecen tal cual en los pasajes que la responden («el de los documentos») o si la pregunta lo dice de otra manera («otras palabras»).",
+  "aviso": "Preguntas de referencia del taller. Cada fuente útil se indica como documento#unidad: el bloque de la guía, el minuto de la tutoría o el apartado de los apuntes. Una lista vacía significa que la respuesta no está en los materiales. El campo \"vocabulario\" dice si las palabras importantes de la pregunta aparecen tal cual en los pasajes que la responden (\"el de los documentos\") o si la pregunta lo dice de otra manera (\"otras palabras\").",
   "preguntas": [
     {
       "id": "P01",
@@ -7,7 +7,7 @@
       "tipo": "la pregunta del caso",
       "vocabulario": "el de los documentos",
       "pregunta": "¿Es obligatoria la PEC y cuánto cuenta en la nota final?",
-      "respuesta": "Sí: es un trabajo práctico obligatorio y cuenta un 30 % de la nota final. Los cuestionarios de autoevaluación, que también se llaman «PEC», son voluntarios y no cuentan.",
+      "respuesta": "Sí: es un trabajo práctico obligatorio y cuenta un 30 % de la nota final. Los cuestionarios de autoevaluación, que también se llaman \"PEC\", son voluntarios y no cuentan.",
       "fuentes": ["guia-ie-2026-27#pec", "guia-ie-2026-27#otras", "tutoria-ie-2027-03-12#14:50", "tutoria-ie-2027-03-12#15:15"]
     },
     {

@@ -14,8 +14,11 @@ venv/
 Thumbs.db
 desktop.ini
 
-# Datos para probar el notebook en Colab antes de publicar el repo
+# El corpus en un zip, para probar el notebook en Colab sin descargar el repo (lo genera convertir_a_notebook.py)
 notebooks/datos.zip
 
 # PDF que descarga o sube el segundo notebook al ejecutarse
 practica/documento.pdf
+
+# Apuntes de la Universidad de Granada: el notebook los descarga de su repositorio original
+datos/apuntes_ugr/
