@@ -16,5 +16,5 @@ Excepciones:
 - El logotipo de la UNED que aparece en las diapositivas pertenece a la UNED y no está incluido en esta
   licencia.
 - El código tiene licencia MIT (ver [`LICENSE`](LICENSE)).
-- Los apuntes de la Universidad de Granada no están en este repositorio: el notebook los descarga de su
-  repositorio original y tienen su propia licencia (ver la sección "Licencia" del [README](README.md)).
+- Los apuntes de la Universidad de Granada (`datos/apuntes_ugr/`) son de sus autores y tienen su propia
+  licencia (ver la sección "Licencia" del [README](README.md)).

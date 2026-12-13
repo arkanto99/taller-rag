@@ -23,10 +23,9 @@ nota final?".
 
 | Carpeta | Qué hay |
 |---|---|
-| [`presentacion/`](presentacion/) | Diapositivas de la teoría, en PDF y `.pptx`, con notas para quien presenta |
+| [`presentacion/`](presentacion/) | Diapositivas de la teoría, en PDF |
 | [`notebooks/`](notebooks/) | Los dos notebooks de la práctica, listos para abrir en Colab |
-| [`datos/`](datos/) | Los materiales del primer notebook: guías de estudio y tutoría ficticias y preguntas de referencia. Los apuntes reales, con licencia abierta, se descargan al preparar el notebook (ver [`datos/LEEME.md`](datos/LEEME.md)) |
-| [`practica/`](practica/) | Los scripts de Python de los que salen los notebooks, y los que preparan los datos |
+| [`datos/`](datos/) | Los materiales del primer notebook: guías de estudio y tutoría ficticias, preguntas de referencia y unos apuntes reales con licencia abierta (ver [`datos/README.md`](datos/README.md)) |
 
 ## Práctica
 
@@ -50,27 +49,20 @@ Antes de empezar:
 
 ### En tu propio ordenador
 
-Los notebooks salen de los scripts de [`practica/`](practica/), que también se pueden ejecutar en Python:
+Los notebooks también funcionan con Jupyter:
 
-1. Instala [Ollama](https://ollama.com) y descarga el modelo: `ollama pull qwen3:4b-instruct-2507-q4_K_M`
-2. Desde la carpeta `practica/`, instala las librerías: `pip install -r requirements.txt`
-   (las instrucciones para instalar PyTorch están al principio de [`requirements.txt`](practica/requirements.txt)).
-3. Ejecuta `python taller_rag.py` o `python preguntale_a_tu_pdf.py`, o abre los notebooks de
-   [`notebooks/`](notebooks/) con Jupyter.
+1. Descarga este repositorio (*Code → Download ZIP*) y descomprímelo.
+2. Instala [Ollama](https://ollama.com) y descarga el modelo: `ollama pull qwen3:4b-instruct-2507-q4_K_M`
+3. Instala las librerías:
+
+   ```
+   pip install jupyter torch pandas==2.2.3 matplotlib scikit-learn sentence-transformers==6.3.0 chromadb==1.5.9 rank-bm25==0.2.2 ollama==0.6.4
+   ```
+
+   El segundo notebook necesita además las que aparecen en la línea `pip install` de su celda de preparación.
+4. Abre los notebooks de la carpeta [`notebooks/`](notebooks/) con Jupyter.
 
 Así las preguntas y los documentos no salen de tu ordenador.
-
-### Para cambiar el taller
-
-Los notebooks no se editan a mano: se cambia el script de `practica/` y se vuelven a generar. Todos los
-scripts se ejecutan desde la carpeta `practica/`.
-
-| Script | Para qué sirve |
-|---|---|
-| `taller_rag.py`, `preguntale_a_tu_pdf.py` | Los dos notebooks, escritos como scripts de Python con celdas `# %%` |
-| `convertir_a_notebook.py` | Genera los notebooks de `notebooks/` a partir de los scripts |
-| `construir_corpus.py` | Genera las guías de estudio ficticias de `datos/` |
-| `precalcular_vectores.py` | Calcula de antemano los vectores de todos los fragmentos (`datos/vectores_bge_m3.npz`), para que el notebook no tarde. Hay que repetirlo si cambian los materiales o la forma de trocear |
 
 ## Bibliografía
 
@@ -80,9 +72,9 @@ Las referencias que se citan en la teoría están en las últimas diapositivas d
 
 | Qué | Licencia |
 |---|---|
-| Código: `practica/` y las celdas de código de los notebooks | [MIT](LICENSE) |
+| Código: las celdas de código de los notebooks | [MIT](LICENSE) |
 | Material del taller: diapositivas, textos de los notebooks, guías de estudio y tutoría ficticias, preguntas de referencia | [CC BY 4.0](LICENSE-CC-BY-4.0.md), salvo el logotipo de la UNED |
-| Apuntes de *Inferencia Estadística* de la Universidad de Granada, de Andrés Herrera Poyatos et al. No están en este repositorio: el notebook los descarga de [libreim/inferencia-estadistica](https://github.com/libreim/inferencia-estadistica) | Código LaTeX con licencia MIT y texto con CC BY 4.0 (ver [`datos/LEEME.md`](datos/LEEME.md)) |
+| Apuntes de *Inferencia Estadística* de la Universidad de Granada, de Andrés Herrera Poyatos et al., copiados sin cambios de [libreim/inferencia-estadistica](https://github.com/libreim/inferencia-estadistica) en [`datos/apuntes_ugr/`](datos/apuntes_ugr/) | La de sus autores: texto con [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) y código LaTeX con [MIT](datos/apuntes_ugr/LICENSE) (ver [`datos/README.md`](datos/README.md)) |
 
 El logotipo de la UNED que aparece en las diapositivas pertenece a la UNED y no está incluido en la licencia
 CC BY.
